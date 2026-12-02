@@ -5030,6 +5030,16 @@
     }
   },
   "twoFactor": {
+    "authenticatorConnected": "認証アプリは連携済みです。",
+    "codeRequired": "確認コードを入力してください。",
+    "studioScope": "スタジオの2段階認証",
+    "studioScopeHelp": "スタジオへのログイン時に2段階認証を使用します。",
+    "studioScopeProof": "スタジオへのログイン時の2段階認証を無効にするには、新しいコードを入力してください。",
+    "studioPreferenceChanged": "スタジオの2段階認証を更新しました。続けるにはスタジオに再ログインしてください。",
+    "gameScope": "ゲームログインの2段階認証",
+    "gameScopeHelp": "2段階認証に対応したゲームへのログイン時にコードを求めます。",
+    "gameScopeProof": "ゲームログインの2段階認証を無効にするには、新しいコードを入力してください。",
+    "turnOffScope": "無効にする",
     "loginInvalidCode": "無効なコード",
     "title": "Google Authenticator",
     "enabled": "2FA は有効です。",

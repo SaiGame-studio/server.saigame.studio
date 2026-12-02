@@ -5098,6 +5098,16 @@
     }
   },
   "twoFactor": {
+    "authenticatorConnected": "Đã kết nối ứng dụng xác thực.",
+    "codeRequired": "Nhập mã xác minh.",
+    "studioScope": "Xác thực hai bước cho Studio",
+    "studioScopeHelp": "Dùng xác thực hai bước khi đăng nhập vào Studio.",
+    "studioScopeProof": "Nhập mã mới để tắt xác thực hai bước khi đăng nhập vào Studio.",
+    "studioPreferenceChanged": "Đã cập nhật xác thực hai bước cho Studio. Hãy đăng nhập lại vào Studio để tiếp tục.",
+    "gameScope": "Xác thực hai bước khi đăng nhập game",
+    "gameScopeHelp": "Yêu cầu mã khi đăng nhập vào game có hỗ trợ xác thực hai bước.",
+    "gameScopeProof": "Nhập mã mới để tắt xác thực hai bước khi đăng nhập game.",
+    "turnOffScope": "Tắt",
     "loginInvalidCode": "Mã không hợp lệ",
     "title": "Google Authenticator",
     "enabled": "2FA đang bật.",

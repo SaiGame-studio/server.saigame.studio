@@ -49,12 +49,17 @@ export default function StudioDetailsPage({ params }: {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const requestedTab = searchParams.get("tab");
-    const activeTab = requestedTab === "teams" || requestedTab === "games" || requestedTab === "delete"
+    const activeTab = requestedTab === "teams" || requestedTab === "games"
         ? requestedTab : "info";
     const selectTab = (value: string) => {
-        const nextTab = value === "teams" || value === "games" || value === "delete" ? value : "info";
+        const nextTab = value === "teams" || value === "games" ? value : "info";
         router.push(`${pathname}?tab=${nextTab}`, { scroll: false });
     };
+    useEffect(() => {
+        if (requestedTab === "delete") {
+            router.replace(`${pathname}?tab=info`, { scroll: false });
+        }
+    }, [pathname, requestedTab, router]);
     const { t } = useTranslation();
     const { toast } = useToast();
     // ── Load studio info + teams once on mount ───────────────────────────
@@ -207,7 +212,6 @@ export default function StudioDetailsPage({ params }: {
               <TabsTrigger id="studio-details-info-tab" value="info">{t('studio.details')}</TabsTrigger>
               <TabsTrigger id="studio-details-teams-tab" value="teams">{t('studio.teams')}</TabsTrigger>
               <TabsTrigger id="studio-details-games-tab" value="games">{t('common.games')}</TabsTrigger>
-              <TabsTrigger id="studio-details-delete-tab" value="delete" className="bg-destructive text-destructive-foreground hover:bg-destructive/90 data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground">{t('studio.deleteAction')}</TabsTrigger>
             </TabsList>
             <TabsContent id="studio-details-info-panel" value="info">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -318,6 +322,13 @@ export default function StudioDetailsPage({ params }: {
               </CardContent>
             </Card>)}
 
+              <section id="studio-details-delete-section" className="space-y-4 border-t pt-6" aria-labelledby="studio-details-delete-title">
+                <div id="studio-details-delete-heading" className="space-y-1">
+                  <h2 id="studio-details-delete-title" className="font-semibold">{t('studio.deleteAction')}</h2>
+                  <p id="studio-details-delete-description" className="max-w-prose text-sm text-muted-foreground">{t('studio.deleteDescription')}</p>
+                </div>
+                <StudioDeletePanel key={studio.id} studio={studio}/>
+              </section>
             </TabsContent>
             <TabsContent id="studio-details-teams-panel" value="teams">
           {/* Teams Section */}
@@ -519,17 +530,6 @@ export default function StudioDetailsPage({ params }: {
                         </a>
                       </Button>
                     </div>)}
-                </CardContent>
-              </Card>
-            </TabsContent>
-            <TabsContent id="studio-details-delete-panel" value="delete">
-              <Card id="studio-details-delete-card" className="border-destructive/30">
-                <CardHeader id="studio-details-delete-card-header">
-                  <CardTitle id="studio-details-delete-card-title">{t('studio.deleteAction')}</CardTitle>
-                  <CardDescription id="studio-details-delete-card-description">{t('studio.deleteDescription')}</CardDescription>
-                </CardHeader>
-                <CardContent id="studio-details-delete-card-content">
-                  <StudioDeletePanel key={studio.id} studio={studio}/>
                 </CardContent>
               </Card>
             </TabsContent>
