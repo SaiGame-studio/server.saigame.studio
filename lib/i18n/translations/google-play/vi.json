@@ -1,0 +1,15 @@
+{
+  "title": "Google Play Games",
+  "enabled": "Bật đăng nhập bằng Google Play Games",
+  "clientID": "ID ứng dụng OAuth web",
+  "secret": "Mã bí mật của ứng dụng OAuth web",
+  "secretSaved": "Đã lưu mã bí mật. Để trống để giữ mã hiện tại.",
+  "removeSecret": "Xóa mã bí mật đã lưu",
+  "loadFailed": "Không thể tải cài đặt Google Play Games. Hãy kiểm tra quyền truy cập game và tải lại trang.",
+  "saveFailed": "Không thể lưu cài đặt Google Play Games. Hãy kiểm tra quyền của bạn và thử lại.",
+  "saved": "Đã lưu cài đặt Google Play Games.",
+  "invalid": "Dùng ID ứng dụng OAuth web có đuôi .apps.googleusercontent.com. Cần có mã bí mật để bật đăng nhập.",
+  "secretsUnavailable": "Không thể mã hóa thông tin xác thực. Hãy liên hệ quản trị viên máy chủ.",
+  "confirmTitle": "Lưu cài đặt Google Play Games",
+  "confirmDescription": "Xác minh danh tính để lưu cài đặt đăng nhập cho game này."
+}

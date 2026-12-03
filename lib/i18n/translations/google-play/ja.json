@@ -1,0 +1,15 @@
+{
+  "title": "Google Play Games",
+  "enabled": "Google Play Games でのログインを有効にする",
+  "clientID": "ウェブ クライアント ID",
+  "secret": "ウェブ クライアント シークレット",
+  "secretSaved": "シークレットは保存済みです。空欄のまま保存すると現在の値が保持されます。",
+  "removeSecret": "保存済みのシークレットを削除",
+  "loadFailed": "Google Play Games の設定を読み込めませんでした。ゲームへのアクセス権を確認してページを再読み込みしてください。",
+  "saveFailed": "Google Play Games の設定を保存できませんでした。権限を確認してから再度お試しください。",
+  "saved": "Google Play Games の設定を保存しました。",
+  "invalid": "末尾が .apps.googleusercontent.com のウェブ クライアント ID を使用してください。ログインの有効化にはクライアント シークレットも必要です。",
+  "secretsUnavailable": "認証情報を暗号化できません。サーバー管理者にお問い合わせください。",
+  "confirmTitle": "Google Play Games の設定を保存",
+  "confirmDescription": "このゲームのログイン設定を保存するには本人確認が必要です。"
+}

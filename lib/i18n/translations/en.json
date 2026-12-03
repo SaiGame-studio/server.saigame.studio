@@ -5073,6 +5073,16 @@
     }
   },
   "twoFactor": {
+    "authenticatorConnected": "Authenticator connected.",
+    "codeRequired": "Enter a verification code.",
+    "studioScope": "Studio 2FA",
+    "studioScopeHelp": "Use two-factor verification when signing in to Studio.",
+    "studioScopeProof": "Enter a fresh code to turn off Studio sign-in verification.",
+    "studioPreferenceChanged": "Studio 2FA was updated. Sign in to Studio again to continue.",
+    "gameScope": "Game sign-in 2FA",
+    "gameScopeHelp": "Ask for a code when signing in to games that support 2FA.",
+    "gameScopeProof": "Enter a fresh code to turn off two-factor verification when signing in to games.",
+    "turnOffScope": "Turn off",
     "loginInvalidCode": "Code invalid",
     "title": "Google Authenticator",
     "enabled": "2FA is enabled.",
