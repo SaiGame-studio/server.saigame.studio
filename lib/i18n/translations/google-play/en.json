@@ -1,0 +1,15 @@
+{
+  "title": "Google Play Games",
+  "enabled": "Enable Google Play Games sign-in",
+  "clientID": "Web client ID",
+  "secret": "Web client secret",
+  "secretSaved": "Secret saved. Leave blank to keep it.",
+  "removeSecret": "Remove saved secret",
+  "loadFailed": "Unable to load Google Play Games settings. Check your game access and reload the page.",
+  "saveFailed": "Unable to save Google Play Games settings. Check your permissions and try again.",
+  "saved": "Google Play Games settings saved.",
+  "invalid": "Use a web client ID ending in .apps.googleusercontent.com. Sign-in also requires a client secret.",
+  "secretsUnavailable": "Credential protection is unavailable. Contact the server administrator.",
+  "confirmTitle": "Save Google Play Games settings",
+  "confirmDescription": "Verify your identity to save sign-in settings for this game."
+}

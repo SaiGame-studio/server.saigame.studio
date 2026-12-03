@@ -29,6 +29,7 @@ import { GameAPIKeysTab } from "./GameAPIKeysTab";
 import { useGameAPIKeys } from "@/hooks/use-game-api-keys";
 import { GameSettingsTab } from "./GameSettingsTab";
 import { GameSteamSettingsCard } from "./GameSteamSettingsCard";
+import { GameGooglePlaySettingsCard } from "./GameGooglePlaySettingsCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const fmt = (n: number) => n.toLocaleString();
 const GAME_DETAIL_TABS = [
@@ -37,6 +38,7 @@ const GAME_DETAIL_TABS = [
     { key: "team", labelKey: "game.tabTeam" },
     { key: "api-keys", labelKey: "game.apiKeys.title" },
     { key: "steam", labelKey: "steam.title" },
+    { key: "google-play", labelKey: "googlePlay.title" },
     { key: "settings", labelKey: "game.tabSettings" },
 ] as const;
 type GameDetailTab = (typeof GAME_DETAIL_TABS)[number]["key"];
@@ -317,7 +319,7 @@ export default function GameDetailsPage({ params }: {
             </div>
 
             <Tabs id="game-detail-tabs" className="game-detail-tabs" value={tab} onValueChange={selectTab}>
-                <TabsList id="game-detail-tab-list" className="game-detail-tab-list mb-4">
+                <TabsList id="game-detail-tab-list" className="game-detail-tab-list mb-4 h-auto max-w-full flex-wrap justify-start">
                     {GAME_DETAIL_TABS.filter(entry => entry.key !== "api-keys" || apiKeys.canRead || (apiKeys.error != null && !apiKeys.forbidden)).map(({ key, labelKey }) => (
                         <TabsTrigger id={`game-detail-tab-${key}`} key={key} value={key}>{t(labelKey)}</TabsTrigger>
                     ))}
@@ -642,6 +644,9 @@ export default function GameDetailsPage({ params }: {
                 </TabsContent>
                 <TabsContent id="game-detail-tab-panel-steam" value="steam" className="game-detail-tab-panel">
                     <GameSteamSettingsCard key={game.id} gameId={game.id}/>
+                </TabsContent>
+                <TabsContent id="game-detail-tab-panel-google-play" value="google-play" className="game-detail-tab-panel">
+                    <GameGooglePlaySettingsCard key={game.id} gameId={game.id}/>
                 </TabsContent>
             </Tabs>
         </div>);
