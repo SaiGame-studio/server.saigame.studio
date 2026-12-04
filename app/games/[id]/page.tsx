@@ -53,11 +53,11 @@ export default function GameDetailsPage({ params }: {
     }>;
 }) {
     const { id: gameId } = React.use(params);
-    const apiKeys = useGameAPIKeys(gameId);
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const tab = parseGameDetailTab(searchParams.get("tab"));
+    const apiKeys = useGameAPIKeys(gameId, tab === "api-keys");
     const selectTab = (next: string) => {
         router.replace(`${pathname}?tab=${parseGameDetailTab(next)}`, { scroll: false });
     };
@@ -320,7 +320,7 @@ export default function GameDetailsPage({ params }: {
 
             <Tabs id="game-detail-tabs" className="game-detail-tabs" value={tab} onValueChange={selectTab}>
                 <TabsList id="game-detail-tab-list" className="game-detail-tab-list mb-4 h-auto max-w-full flex-wrap justify-start">
-                    {GAME_DETAIL_TABS.filter(entry => entry.key !== "api-keys" || apiKeys.canRead || (apiKeys.error != null && !apiKeys.forbidden)).map(({ key, labelKey }) => (
+                    {GAME_DETAIL_TABS.map(({ key, labelKey }) => (
                         <TabsTrigger id={`game-detail-tab-${key}`} key={key} value={key}>{t(labelKey)}</TabsTrigger>
                     ))}
                 </TabsList>
