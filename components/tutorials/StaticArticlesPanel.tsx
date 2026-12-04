@@ -14,7 +14,8 @@ import { useCapabilities } from "@/hooks/use-capabilities";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useTranslation } from "@/lib/i18n/use-translation";
-import { getStaticArticleBodyUrl, type StaticArticle, type StaticArticleGroup, type StaticSection } from "@/lib/tutorial-static-sections";
+import { isTutorialGroupOpen, saveTutorialGroupOpen } from "@/lib/tutorials/tutorial-menu-storage";
+import { getOwnStaticArticles, getStaticArticleBodyUrl, type StaticArticle, type StaticArticleGroup, type StaticSection } from "@/lib/tutorial-static-sections";
 
 async function fetchArticleBody(section: StaticSection, slug: string, locale: string): Promise<string> {
     const response = await fetch(getStaticArticleBodyUrl(section, slug, locale));
@@ -36,6 +37,9 @@ function SupportChatLine({ id }: { id: string }) {
     </p>);
 }
 
+/** Opens an article; sectionPath is set when the article lives in another static section. */
+type OnSelectArticle = (slug: string, sectionPath?: string) => void;
+
 const MENU_ITEM_CLASS = "w-full text-left px-3 py-1.5 rounded-md text-sm flex items-center gap-2 hover:bg-accent transition-colors no-underline text-inherit";
 /** Same indent as the CMS category menu: 30px per level. */
 const indent = (level: number) => ({ paddingLeft: `${level * 30 + 12}px` });
@@ -45,30 +49,30 @@ function ArticleLink({ section, article, selected, level, onSelect }: {
     article: StaticArticle;
     selected: boolean;
     level: number;
-    onSelect: (slug: string) => void;
+    onSelect: OnSelectArticle;
 }) {
     const { t } = useTranslation();
     const id = `${section.idPrefix}-menu-item-${article.slug}`;
-    return (<a id={id} href={`/tutorials/${section.path}/${article.slug}`} onClick={(e) => {
+    return (<a id={id} href={`/tutorials/${article.linkTo ?? section.path}/${article.slug}`} onClick={(e) => {
             // Allow Ctrl/Cmd+click or middle-click to open in a new tab natively
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)
                 return;
             e.preventDefault();
-            onSelect(article.slug);
+            onSelect(article.slug, article.linkTo);
         }} className={cn(MENU_ITEM_CLASS, selected && "bg-accent font-medium")} style={indent(level)}>
       {article.number !== undefined && (<span id={`${id}-number`} className="text-muted-foreground">#{article.number}</span>)}
       {t(article.titleKey)}
     </a>);
 }
 
-/** A collapsible parent entry; it opens by itself when it holds the selected article. */
+/** A collapsible parent entry; it opens by itself when it holds the selected article, and remembers being left open. */
 function ArticleGroup({ section, group, articles, selectedSlug, onSelect, level = 0 }: {
     section: StaticSection;
     group: StaticArticleGroup;
     level?: number;
     articles: StaticArticle[];
     selectedSlug: string;
-    onSelect: (slug: string) => void;
+    onSelect: OnSelectArticle;
 }) {
     const { t } = useTranslation();
     const children = section.groups?.filter((item) => item.parent === group.key) ?? [];
@@ -77,12 +81,24 @@ function ArticleGroup({ section, group, articles, selectedSlug, onSelect, level 
     const directArticles = articles.filter((article) => article.group === group.key);
     const [isOpen, setIsOpen] = useState(holdsSelected);
     useEffect(() => {
-        if (holdsSelected)
+        // Read after mount so the server and first client render match.
+        if (isTutorialGroupOpen(section.path, group.key))
             setIsOpen(true);
-    }, [holdsSelected]);
+    }, [section.path, group.key]);
+    useEffect(() => {
+        if (!holdsSelected)
+            return;
+        setIsOpen(true);
+        saveTutorialGroupOpen(section.path, group.key, true);
+    }, [holdsSelected, section.path, group.key]);
+    const toggle = () => {
+        const open = !isOpen;
+        setIsOpen(open);
+        saveTutorialGroupOpen(section.path, group.key, open);
+    };
     const id = `${section.idPrefix}-menu-group-${group.key}`;
     return (<div id={id}>
-      <button id={`${id}-toggle`} type="button" aria-expanded={isOpen} onClick={() => setIsOpen((open) => !open)} className={MENU_ITEM_CLASS} style={indent(level)}>
+      <button id={`${id}-toggle`} type="button" aria-expanded={isOpen} onClick={toggle} className={MENU_ITEM_CLASS} style={indent(level)}>
         {t(group.titleKey)}
         <span id={`${id}-meta`} className="ml-auto flex items-center gap-1">
           <span id={`${id}-count`} className="text-xs text-muted-foreground bg-muted rounded-full px-1.5 py-0.5 leading-none">{children.length || directArticles.length}</span>
@@ -100,7 +116,7 @@ function ArticleGroup({ section, group, articles, selectedSlug, onSelect, level 
 function ArticleMenu({ section, selectedSlug, onSelect }: {
     section: StaticSection;
     selectedSlug: string;
-    onSelect: (slug: string) => void;
+    onSelect: OnSelectArticle;
 }) {
     const placed = new Set<string>();
     return (<nav id={`${section.idPrefix}-menu`} className="min-w-0 space-y-1 break-words border-b pb-4 md:border-b-0 md:pb-0">
@@ -123,7 +139,7 @@ function ArticleMenu({ section, selectedSlug, onSelect }: {
 export function StaticArticlesPanel({ section, selectedSlug, onSelect }: {
     section: StaticSection;
     selectedSlug: string | null;
-    onSelect: (slug: string) => void;
+    onSelect: OnSelectArticle;
 }) {
     const { locale } = useLanguage();
     const { t } = useTranslation();
@@ -132,7 +148,8 @@ export function StaticArticlesPanel({ section, selectedSlug, onSelect }: {
     const { is_super_admin } = useCapabilities();
     // Live chat is only for signed-in users; super admins answer chats instead of opening one.
     const canChat = isAuthenticated && !is_super_admin;
-    const article = section.articles.find((item) => item.slug === selectedSlug) ?? section.articles[0];
+    const ownArticles = getOwnStaticArticles(section);
+    const article = ownArticles.find((item) => item.slug === selectedSlug) ?? ownArticles[0];
     const [body, setBody] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
     const title = `${article.number !== undefined ? `#${article.number} ` : ""}${t(article.titleKey)}`;

@@ -16,7 +16,7 @@
 
 ## Inspector で確認する
 
-![SaiServer の子オブジェクト Item に付いた Item Definition Writer](/tutorial-tips/item-definition-writer/inspector.png)
+![SaiServer の子オブジェクト Item に付いた Item Definition Writer](/tutorial-guides/item-definition-writer/inspector.png)
 
 1. **SaiServer** の子オブジェクト **Item** を選択し、**Item Definition Writer** を開きます。
 2. `.env GAME_ID`、`.env USERNAME`、`.env PASSWORD` に緑のチェックが付いていることを確認します。

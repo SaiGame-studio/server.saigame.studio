@@ -45,4 +45,4 @@ While the system generates a unique **Item ID**, you should primarily interact w
 ---
 
 ## 3. Create Item Definitions from Unity
-To create or update many Item Definitions from your own Unity code, see [Create and update item definitions from your Unity code](/tutorials/tips/item-definition-writer).
+To create or update many Item Definitions from your own Unity code, see [Item Definition Writer](/tutorials/guides/item-definition-writer).

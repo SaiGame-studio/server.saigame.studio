@@ -16,6 +16,8 @@ export interface StaticArticle {
     supportChat?: boolean;
     /** Key of the collapsible menu group the article sits in; ungrouped articles are listed at the top level. */
     group?: string;
+    /** Path of the static section that holds the article; the menu item opens it there and this section has no copy. */
+    linkTo?: string;
 }
 
 /** A collapsible parent entry in a static tab's left menu. */
@@ -86,7 +88,6 @@ export const TIPS_SECTION: StaticSection = {
         { number: 1, slug: "game-expect-user", titleKey: "tutorials.tips.gameExpectUser" },
         { number: 2, slug: "keep-sdk-unmodified", titleKey: "tutorials.tips.keepSdkUnmodified", supportChat: true },
         { number: 3, slug: "banner-ad-impressions", titleKey: "tutorials.tips.bannerAdImpressions" },
-        { number: 4, slug: "item-definition-writer", titleKey: "tutorials.tips.itemDefinitionWriter" },
     ],
 };
 
@@ -104,10 +105,15 @@ export function findStaticSectionByTab(tab: string | null): StaticSection | null
     return STATIC_SECTIONS.find((section) => section.tab === tab) ?? null;
 }
 
-/** The article slug in a section path, or null when the path names no known article. */
+/** The articles a section shows itself, without the menu links to other sections. */
+export function getOwnStaticArticles(section: StaticSection): StaticArticle[] {
+    return section.articles.filter((article) => !article.linkTo);
+}
+
+/** The article slug in a section path, or null when the path names no article of the section. */
 export function getStaticArticleSlugFromPath(section: StaticSection, path: string): string | null {
     const slug = path.slice(section.path.length + 1);
-    return section.articles.some((article) => article.slug === slug) ? slug : null;
+    return getOwnStaticArticles(section).some((article) => article.slug === slug) ? slug : null;
 }
 
 export function getStaticArticleBodyUrl(section: StaticSection, slug: string, locale: string): string {

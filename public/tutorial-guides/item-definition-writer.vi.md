@@ -16,7 +16,7 @@ Dùng **Item Definition Writer** để tạo và cập nhật item definition t�
 
 ## Kiểm tra trong Inspector
 
-![Item Definition Writer trên child Item của SaiServer](/tutorial-tips/item-definition-writer/inspector.png)
+![Item Definition Writer trên child Item của SaiServer](/tutorial-guides/item-definition-writer/inspector.png)
 
 1. Chọn child **Item** của **SaiServer** và mở **Item Definition Writer**.
 2. `.env GAME_ID`, `.env USERNAME` và `.env PASSWORD` phải có dấu tích xanh.
