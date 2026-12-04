@@ -45,4 +45,4 @@ While the system generates a unique **Item ID**, you should primarily interact w
 ---
 
 ## 3. Tạo Item Definition từ Unity
-Để tạo hoặc cập nhật nhiều Item Definition từ chính code Unity của bạn, xem [Tạo và cập nhật item definition từ code Unity](/tutorials/tips/item-definition-writer).
+Để tạo hoặc cập nhật nhiều Item Definition từ chính code Unity của bạn, xem [Item Definition Writer](/tutorials/guides/item-definition-writer).

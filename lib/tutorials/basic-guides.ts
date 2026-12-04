@@ -43,6 +43,10 @@ export const BASIC_GUIDE_GROUPS: StaticArticleGroup[] = [
         "titleKey": "tutorials.guideGroups.item-shop"
     },
     {
+        "key": "entity",
+        "titleKey": "tutorials.guideGroups.entity"
+    },
+    {
         "key": "quest",
         "titleKey": "tutorials.guideGroups.quest"
     },
@@ -70,6 +74,11 @@ export const BASIC_GUIDE_ARTICLES: StaticArticle[] = [
     {
         "slug": "what-is-item-definition",
         "titleKey": "tutorials.guides.what-is-item-definition",
+        "group": "item-definition"
+    },
+    {
+        "slug": "item-definition-writer",
+        "titleKey": "tutorials.guides.item-definition-writer",
         "group": "item-definition"
     },
     {
@@ -171,6 +180,36 @@ export const BASIC_GUIDE_ARTICLES: StaticArticle[] = [
         "slug": "buy-an-item",
         "titleKey": "tutorials.guides.buy-an-item",
         "group": "item-shop"
+    },
+    {
+        "slug": "enemy-definition",
+        "titleKey": "tutorials.luaArticles.enemy-definition",
+        "group": "entity",
+        "linkTo": "lua-guides"
+    },
+    {
+        "slug": "entity-definition-writer",
+        "titleKey": "tutorials.luaArticles.entity-definition-writer",
+        "group": "entity",
+        "linkTo": "lua-guides"
+    },
+    {
+        "slug": "entity-pool",
+        "titleKey": "tutorials.luaArticles.entity-pool",
+        "group": "entity",
+        "linkTo": "lua-guides"
+    },
+    {
+        "slug": "entity-pool-writer",
+        "titleKey": "tutorials.luaArticles.entity-pool-writer",
+        "group": "entity",
+        "linkTo": "lua-guides"
+    },
+    {
+        "slug": "entities",
+        "titleKey": "tutorials.luaArticles.entities",
+        "group": "entity",
+        "linkTo": "lua-guides"
     },
     {
         "slug": "create-quest-definitions",

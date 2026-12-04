@@ -4240,7 +4240,9 @@
     "luaArticles": {
       "hello-world": "Bài đầu tiên: Hello World",
       "enemy-definition": "Định nghĩa kẻ địch",
+      "entity-definition-writer": "Entity Definition Writer",
       "entity-pool": "Pool thực thể",
+      "entity-pool-writer": "Entity Pool Writer",
       "3a-characters-preset": "Đội hình nhân vật",
       "execute-script": "Thực thi script",
       "overview": "Tổng quan",
@@ -4282,6 +4284,7 @@
       "crafting": "Chế Tạo",
       "item-group-by": "Nhóm item",
       "item-shop": "Shop",
+      "entity": "Entity",
       "quest": "Nhiệm Vụ",
       "quest-defining-quests": "Thiết lập",
       "quest-chain-quest": "Tuyến Tính",
@@ -4296,6 +4299,7 @@
       "create-gamer-progress": "Create Gamer Progress",
       "cross-platform-save": "Lưu game đám mây đa nền tảng",
       "what-is-item-definition": "What is Item Definition?",
+      "item-definition-writer": "Item Definition Writer",
       "5b-send-an-item-to-a-player": "Send an item to a player",
       "what-is-container": "What is Container?",
       "reposition-item-in-container": "Reposition Item in Container",
@@ -4330,9 +4334,8 @@
     },
     "tips": {
       "gameExpectUser": "Mở Sai Play từ game",
-      "keepSdkUnmodified": "Không chỉnh sửa Unity SDK của Sai Server",
-      "bannerAdImpressions": "Banner kiếm tiền theo lượt hiển thị, không theo thời gian",
-      "itemDefinitionWriter": "Tạo và cập nhật item definition từ code Unity"
+      "keepSdkUnmodified": "Không sửa Unity SDK",
+      "bannerAdImpressions": "Banner tính tiền theo lượt hiển thị"
     }
   },
   "llmConversation": {

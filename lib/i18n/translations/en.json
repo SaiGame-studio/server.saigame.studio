@@ -4274,7 +4274,9 @@
     "luaArticles": {
       "hello-world": "Hello World",
       "enemy-definition": "Enemy Definition",
+      "entity-definition-writer": "Entity Definition Writer",
       "entity-pool": "Entity Pool",
+      "entity-pool-writer": "Entity Pool Writer",
       "3a-characters-preset": "Characters Preset",
       "execute-script": "Execute Script",
       "overview": "Overview",
@@ -4316,6 +4318,7 @@
       "crafting": "Crafting",
       "item-group-by": "Item Group By",
       "item-shop": "Shop",
+      "entity": "Entity",
       "quest": "Quest System",
       "quest-defining-quests": "Defining Quests",
       "quest-chain-quest": "Chain Quest",
@@ -4330,6 +4333,7 @@
       "create-gamer-progress": "Create Gamer Progress",
       "cross-platform-save": "Cross-Platform Cloud Save",
       "what-is-item-definition": "What is Item Definition?",
+      "item-definition-writer": "Item Definition Writer",
       "5b-send-an-item-to-a-player": "Send an item to a player",
       "what-is-container": "What is Container?",
       "reposition-item-in-container": "Reposition Item in Container",
@@ -4364,9 +4368,8 @@
     },
     "tips": {
       "gameExpectUser": "Open Sai Play from your game",
-      "keepSdkUnmodified": "Do not edit the Sai Server Unity SDK",
-      "bannerAdImpressions": "How banner ads earn: impressions, not time",
-      "itemDefinitionWriter": "Create and update item definitions from your Unity code"
+      "keepSdkUnmodified": "Don't edit the Unity SDK",
+      "bannerAdImpressions": "Banner ads pay per impression"
     }
   },
   "llmConversation": {

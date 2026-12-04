@@ -28,8 +28,18 @@ export const LUA_GUIDE_ARTICLES: StaticArticle[] = [
         "group": "battle"
     },
     {
+        "slug": "entity-definition-writer",
+        "titleKey": "tutorials.luaArticles.entity-definition-writer",
+        "group": "battle"
+    },
+    {
         "slug": "entity-pool",
         "titleKey": "tutorials.luaArticles.entity-pool",
+        "group": "battle"
+    },
+    {
+        "slug": "entity-pool-writer",
+        "titleKey": "tutorials.luaArticles.entity-pool-writer",
         "group": "battle"
     },
     {

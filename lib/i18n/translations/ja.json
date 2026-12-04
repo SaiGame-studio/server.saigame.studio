@@ -4233,7 +4233,9 @@
     "luaArticles": {
       "hello-world": "Hello World 入門",
       "enemy-definition": "敵の定義",
+      "entity-definition-writer": "Entity Definition Writer",
       "entity-pool": "エンティティプール",
+      "entity-pool-writer": "Entity Pool Writer",
       "3a-characters-preset": "キャラクタープリセット",
       "execute-script": "スクリプトの実行",
       "overview": "概要",
@@ -4275,6 +4277,7 @@
       "crafting": "製作",
       "item-group-by": "アイテムをグループ化",
       "item-shop": "アイテムショップ",
+      "entity": "エンティティ",
       "quest": "クエスト",
       "quest-defining-quests": "クエストを定義する",
       "quest-chain-quest": "チェーンクエスト",
@@ -4289,6 +4292,7 @@
       "create-gamer-progress": "Create Gamer Progress",
       "cross-platform-save": "クロスプラットフォームのクラウドセーブ",
       "what-is-item-definition": "What is Item Definition?",
+      "item-definition-writer": "Item Definition Writer",
       "5b-send-an-item-to-a-player": "Send an item to a player",
       "what-is-container": "What is Container?",
       "reposition-item-in-container": "Reposition Item in Container",
@@ -4323,9 +4327,8 @@
     },
     "tips": {
       "gameExpectUser": "ゲームから Sai Play を開く",
-      "keepSdkUnmodified": "Sai Server の Unity SDK を編集しない",
-      "bannerAdImpressions": "バナー広告の収益は表示時間ではなくインプレッションで決まる",
-      "itemDefinitionWriter": "Unity のコードからアイテム定義を作成・更新する"
+      "keepSdkUnmodified": "Unity SDK を編集しない",
+      "bannerAdImpressions": "バナー広告はインプレッション課金"
     }
   },
   "llmConversation": {

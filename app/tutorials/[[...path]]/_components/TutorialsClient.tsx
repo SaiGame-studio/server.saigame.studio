@@ -16,7 +16,8 @@ import { useTranslation } from "@/lib/i18n/use-translation";
 import { useTheme } from "next-themes";
 import { TutorialFontSize, useTutorialFontSize } from "@/components/tutorials/TutorialFontSize";
 import { StaticArticlesPanel } from "@/components/tutorials/StaticArticlesPanel";
-import { GUIDES_SECTION, STATIC_SECTIONS, findStaticSection, findStaticSectionByTab, getStaticArticleSlugFromPath, type StaticSection } from "@/lib/tutorial-static-sections";
+import { GUIDES_SECTION, STATIC_SECTIONS, findStaticSection, findStaticSectionByTab, getOwnStaticArticles, getStaticArticleSlugFromPath, type StaticSection } from "@/lib/tutorial-static-sections";
+import { getLastTutorialArticle, getLastTutorialSection, saveTutorialPosition } from "@/lib/tutorials/tutorial-menu-storage";
 import { preprocessImgSize } from "@/lib/tutorials/markdown";
 import { tutorialMarkdownComponents } from "@/lib/tutorials/markdown-components";
 import { DOWNLOAD_SDK_PATH } from "@/lib/sdk-links";
@@ -208,6 +209,12 @@ function isCategoryDescendantSelected(category: Category, selectedId: string): b
     }
     return false;
 }
+/** The article last opened in a static tab, if it still exists there. */
+function getStoredArticle(section: StaticSection): string | null {
+    const slug = getLastTutorialArticle(section.path);
+    return slug && getOwnStaticArticles(section).some((article) => article.slug === slug) ? slug : null;
+}
+
 function CategoryMenuItem({ category, selectedId, onSelect, level = 0, locale, }: {
     category: Category;
     selectedId: string | null;
@@ -314,7 +321,10 @@ function TutorialsTabs({ serverView, initialRoots }: {
         const staticSection = findStaticSection(fullPath);
         if (staticSection) {
             setActiveTab(staticSection.tab);
-            setStaticSlug(getStaticArticleSlugFromPath(staticSection, fullPath!));
+            const slug = getStaticArticleSlugFromPath(staticSection, fullPath!) ?? getStoredArticle(staticSection);
+            setStaticSlug(slug);
+            if (slug && fullPath === staticSection.path)
+                navigateTo(staticSection.path, slug);
             setLoading(false);
         }
         const processCategories = (roots: Category[]) => {
@@ -352,16 +362,32 @@ function TutorialsTabs({ serverView, initialRoots }: {
         };
         // The CMS category tree is not fetched any more (GET /api/v1/categories is disabled): only the server-provided roots are used.
         processCategories(initialRoots);
+        if (!fullPath) {
+            // /tutorials alone: reopen the static tab and article the reader left last.
+            const lastSection = STATIC_SECTIONS.find((section) => section.path === getLastTutorialSection());
+            if (lastSection) {
+                const slug = getStoredArticle(lastSection);
+                setActiveTab(lastSection.tab);
+                setStaticSlug(slug);
+                navigateTo(lastSection.path, slug);
+            }
+        }
         setLoading(false);
     }, []);
+    useEffect(() => {
+        const staticSection = findStaticSectionByTab(activeTab);
+        if (staticSection)
+            saveTutorialPosition(staticSection.path, staticSlug);
+    }, [activeTab, staticSlug]);
     const handleTabChange = (slug: string) => {
         setActiveTab(slug);
         setSelectedChildId(null);
         setContentSlug(null);
         const staticSection = findStaticSectionByTab(slug);
         if (staticSection) {
-            setStaticSlug(null);
-            navigateTo(staticSection.path);
+            const slug = getStoredArticle(staticSection);
+            setStaticSlug(slug);
+            navigateTo(staticSection.path, slug);
             return;
         }
         const root = categories.find((c) => c.slug === slug);
@@ -391,9 +417,12 @@ function TutorialsTabs({ serverView, initialRoots }: {
         }
     }, [categories, selectedChildId, locale, navigateTo]);
     const { fontSize, changeFontSize } = useTutorialFontSize();
-    const handleSelectStaticArticle = (section: StaticSection, slug: string) => {
+    const handleSelectStaticArticle = (section: StaticSection, slug: string, sectionPath?: string) => {
+        // A menu link into another static tab switches to that tab.
+        const target = (sectionPath && STATIC_SECTIONS.find((item) => item.path === sectionPath)) || section;
+        setActiveTab(target.tab);
         setStaticSlug(slug);
-        navigateTo(section.path, slug);
+        navigateTo(target.path, slug);
     };
     const handleSelectCategory = (cat: Category) => {
         setSelectedChildId(cat.id);
@@ -436,7 +465,7 @@ function TutorialsTabs({ serverView, initialRoots }: {
               <CategorySidebar category={cat} selectedId={selectedChildId} onSelect={handleSelectCategory} locale={locale} initialContentSlug={contentSlug} onSlugNotFound={handleSlugNotFound} pendingView={serverView}/>
             </TabsContent>))}
           {STATIC_SECTIONS.map((section) => (<TabsContent key={section.tab} id={`tutorials-${section.path}-content`} value={section.tab} className="mt-0">
-              <StaticArticlesPanel section={section} selectedSlug={activeTab === section.tab ? staticSlug : null} onSelect={(slug) => handleSelectStaticArticle(section, slug)}/>
+              <StaticArticlesPanel section={section} selectedSlug={activeTab === section.tab ? staticSlug : null} onSelect={(slug, sectionPath) => handleSelectStaticArticle(section, slug, sectionPath)}/>
             </TabsContent>))}
         </Tabs>) : serverView}
     </div>);

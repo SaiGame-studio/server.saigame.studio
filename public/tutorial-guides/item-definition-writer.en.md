@@ -16,7 +16,7 @@ Use **Item Definition Writer** to create and update item definitions from your o
 
 ## Check it in the Inspector
 
-![Item Definition Writer on the Item child of SaiServer](/tutorial-tips/item-definition-writer/inspector.png)
+![Item Definition Writer on the Item child of SaiServer](/tutorial-guides/item-definition-writer/inspector.png)
 
 1. Select the **Item** child of **SaiServer** and open **Item Definition Writer**.
 2. `.env GAME_ID`, `.env USERNAME` and `.env PASSWORD` must show a green check.
