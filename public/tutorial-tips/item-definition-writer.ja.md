@@ -11,7 +11,6 @@
    ```
 
 2. アカウントはゲームのスタジオのメンバーで、**items:create** と **items:update** の権限が必要です。
-3. 本番以外のサーバーを使う場合は、`.env` に `SERVER_ENDPOINT` も設定し、SaiServer の **Override server endpoint** をオンにします。
 
 `.env` は git に含まれません。Writer はパスワードやトークンをシーンやプレハブに保存しません。
 

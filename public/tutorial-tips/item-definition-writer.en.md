@@ -11,7 +11,6 @@ Use **Item Definition Writer** to create and update item definitions from your o
    ```
 
 2. The account must be a member of the game's studio with the **items:create** and **items:update** permissions.
-3. To use a server other than production, also set `SERVER_ENDPOINT` in `.env` and turn on **Override server endpoint** on SaiServer.
 
 `.env` stays out of git. The writer never saves the password or its token to a scene or prefab.
 

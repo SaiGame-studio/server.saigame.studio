@@ -11,7 +11,6 @@ Dùng **Item Definition Writer** để tạo và cập nhật item definition t�
    ```
 
 2. Tài khoản phải là thành viên studio của game, có quyền **items:create** và **items:update**.
-3. Nếu dùng server khác production, đặt thêm `SERVER_ENDPOINT` trong `.env` và bật **Override server endpoint** trên SaiServer.
 
 `.env` không được đưa lên git. Writer không bao giờ lưu mật khẩu hay token vào scene hoặc prefab.
 
