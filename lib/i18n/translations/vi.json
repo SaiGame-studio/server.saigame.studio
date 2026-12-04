@@ -4331,7 +4331,8 @@
     "tips": {
       "gameExpectUser": "Mở Sai Play từ game",
       "keepSdkUnmodified": "Không chỉnh sửa Unity SDK của Sai Server",
-      "bannerAdImpressions": "Banner kiếm tiền theo lượt hiển thị, không theo thời gian"
+      "bannerAdImpressions": "Banner kiếm tiền theo lượt hiển thị, không theo thời gian",
+      "itemDefinitionWriter": "Tạo và cập nhật item definition từ code Unity"
     }
   },
   "llmConversation": {

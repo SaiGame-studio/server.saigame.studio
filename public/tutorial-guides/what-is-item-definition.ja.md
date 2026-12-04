@@ -42,3 +42,7 @@ While the system generates a unique **Item ID**, you should primarily interact w
 * **Usage:** Use the Item Code to link to game assets (images/sprites) and within your code logic (e.g., `if/else` statements).
 * **Best Practice:** Avoid using the auto-generated Item ID for game logic; always rely on your predefined Item Codes for better maintainability.
 
+---
+
+## 3. Unity から Item Definition を作成する
+自分の Unity のコードから Item Definition をまとめて作成・更新するには、[Unity のコードからアイテム定義を作成・更新する](/tutorials/tips/item-definition-writer) を参照してください。
