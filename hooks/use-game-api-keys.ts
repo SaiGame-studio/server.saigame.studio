@@ -3,18 +3,33 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api-client";
 import { listGameAPIKeys, type GameAPIKey, type GameAPIKeyMeta } from "@/lib/game-api-keys";
+import { getMyGamePermissions } from "@/lib/game-permissions";
 
-export function useGameAPIKeys(gameId: string) {
+// Loads only while enabled, and lists keys only after the caller's game
+// permissions include apikey:read, so users without access never hit a 403.
+export function useGameAPIKeys(gameId: string, enabled: boolean) {
     const [keys, setKeys] = useState<GameAPIKey[]>([]);
     const [meta, setMeta] = useState<GameAPIKeyMeta | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState<unknown>(null);
+    const [noAccess, setNoAccess] = useState(false);
     const generation = useRef(0);
     const load = useCallback(async (after?: string) => {
         const current = ++generation.current;
         setLoading(true);
         setError(null);
         try {
+            if (!after) {
+                const access = await getMyGamePermissions(gameId);
+                if (current !== generation.current) return;
+                if (!access.permissions.includes("apikey:read")) {
+                    setNoAccess(true);
+                    setMeta(null);
+                    setKeys([]);
+                    return;
+                }
+                setNoAccess(false);
+            }
             const result = await listGameAPIKeys(gameId, after);
             if (current !== generation.current) return;
             setKeys(previous => after ? [...previous, ...result.data.filter(key => !previous.some(old => old.id === key.id))] : result.data);
@@ -32,14 +47,15 @@ export function useGameAPIKeys(gameId: string) {
     useEffect(() => {
         setKeys([]);
         setMeta(null);
-        void load();
+        setNoAccess(false);
+        if (enabled) void load();
         return () => { generation.current++; };
-    }, [load]);
+    }, [load, enabled]);
     return {
         keys, meta, loading, error,
         canRead: meta !== null,
-        forbidden: error instanceof ApiError && error.status === 403,
-        reload: () => load(),
+        forbidden: noAccess || (error instanceof ApiError && error.status === 403),
+        reload: () => enabled ? load() : Promise.resolve(),
         loadMore: () => meta?.next_cursor ? load(meta.next_cursor) : Promise.resolve(),
     };
 }

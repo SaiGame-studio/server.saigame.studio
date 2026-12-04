@@ -119,6 +119,16 @@ export function GameAPIKeysTab({ gameId, state }: { gameId: string; state: GameA
     };
     const needsName = action?.kind === "create" || action?.kind === "rename";
     const limitReached = !!state.meta && state.meta.used >= state.meta.limit;
+    if (state.forbidden) {
+        return (
+            <section id="game-api-keys-section" className="space-y-4">
+                <p id="game-api-keys-no-access" role="alert" className="flex items-start gap-2 text-sm text-amber-600 dark:text-amber-400">
+                    <AlertTriangle id="game-api-keys-no-access-icon" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    {tr("forbidden")}
+                </p>
+            </section>
+        );
+    }
     return (
         <section id="game-api-keys-section" className="space-y-4">
             <div id="game-api-keys-header" className="flex flex-wrap items-start justify-between gap-3">
@@ -151,9 +161,9 @@ export function GameAPIKeysTab({ gameId, state }: { gameId: string; state: GameA
                 </div>
             </div>
             {limitReached && <p id="game-api-keys-limit" className="text-sm text-muted-foreground">{tr("limitReached")}</p>}
-            {state.error != null && <p id="game-api-keys-load-error" role="alert" className="text-sm text-destructive">{state.forbidden ? tr("forbidden") : tr("failed")}</p>}
+            {state.error != null && <p id="game-api-keys-load-error" role="alert" className="text-sm text-destructive">{tr("failed")}</p>}
             {state.loading && state.keys.length === 0 && <p id="game-api-keys-loading" className="text-sm text-muted-foreground">{tr("loading")}</p>}
-            {!state.loading && !state.error && state.keys.length === 0 && <p id="game-api-keys-empty" className="py-8 text-center text-sm text-muted-foreground">{tr("empty")}</p>}
+            {!state.loading && !state.error && state.canRead && state.keys.length === 0 && <p id="game-api-keys-empty" className="py-8 text-center text-sm text-muted-foreground">{tr("empty")}</p>}
             {state.keys.length > 0 && <div id="game-api-keys-table-wrapper" className="overflow-x-auto rounded-md border">
                 <table id="game-api-keys-table" className="w-full text-sm">
                     <thead id="game-api-keys-table-head" className="bg-muted/50 text-left">
