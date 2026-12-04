@@ -4365,7 +4365,8 @@
     "tips": {
       "gameExpectUser": "Open Sai Play from your game",
       "keepSdkUnmodified": "Do not edit the Sai Server Unity SDK",
-      "bannerAdImpressions": "How banner ads earn: impressions, not time"
+      "bannerAdImpressions": "How banner ads earn: impressions, not time",
+      "itemDefinitionWriter": "Create and update item definitions from your Unity code"
     }
   },
   "llmConversation": {

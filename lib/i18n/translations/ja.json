@@ -4324,7 +4324,8 @@
     "tips": {
       "gameExpectUser": "ゲームから Sai Play を開く",
       "keepSdkUnmodified": "Sai Server の Unity SDK を編集しない",
-      "bannerAdImpressions": "バナー広告の収益は表示時間ではなくインプレッションで決まる"
+      "bannerAdImpressions": "バナー広告の収益は表示時間ではなくインプレッションで決まる",
+      "itemDefinitionWriter": "Unity のコードからアイテム定義を作成・更新する"
     }
   },
   "llmConversation": {
