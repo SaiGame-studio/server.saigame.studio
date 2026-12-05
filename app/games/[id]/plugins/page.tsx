@@ -191,6 +191,7 @@ const LIMIT_EXPLANATIONS: Record<string, {
         tagline: "Total entity definitions allowed (Enemy, Room, Relic, etc.)",
         description: "Entity Defs allow you to create structured schemas for any object in your game. This includes enemies, NPCs, rooms, relics, and any other custom entity type. These definitions serve as blueprints for the individual instances that populate your game world.",
         details: [
+            "Default base limit: 100 entity defs. Every plugin subscription adds on top of this base.",
             "Common examples: Enemy, NPC, Room, Relic, Boss, Defense Unit.",
             "Each unique entity def consumes one slot in your limit.",
             "When the limit is reached, you cannot create new types of entities until you upgrade or remove unused ones.",
@@ -198,7 +199,7 @@ const LIMIT_EXPLANATIONS: Record<string, {
         grantTable: [
             { tier: "Common (auto)", perStack: "+0 entity defs" },
             { tier: "Uncommon (×7 max)", perStack: "+0 entity defs / stack" },
-            { tier: "Rare (×3 max)", perStack: "+100 entity defs / stack" },
+            { tier: "Rare (×3 max)", perStack: "+200 entity defs / stack" },
             { tier: "Epic (×3 max)", perStack: "+1K entity defs / stack" },
             { tier: "Legendary (×3 max)", perStack: "+10K entity defs / stack" },
         ],
@@ -854,7 +855,7 @@ export default function GamePluginsPage() {
                   {/* Grants breakdown */}
                   <div className="mx-4 my-2 rounded-xl bg-muted/40 px-3 py-2 flex-1">
                     <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
-                      {t('plugins.materia.materiaGrantTable')} (total ×{totalStacks})
+                      {t('plugins.materia.help.materiaGrantTable')} (total ×{totalStacks})
                     </p>
                     <div className="space-y-1 text-xs">
                       {([

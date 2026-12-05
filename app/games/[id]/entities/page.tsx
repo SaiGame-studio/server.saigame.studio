@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useCallback, useRef, Fragment } from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef, Fragment } from "react";
 import { toSlugUnderscore } from "@/lib/utils";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -942,6 +942,7 @@ export default function EntitiesPage() {
     const [typeFilter, setTypeFilter] = useState<EntityType | "all">("all");
     const [availableTypes, setAvailableTypes] = useState<EntityType[]>(DEFAULT_ENTITY_TYPES);
     const [rarities, setRarities] = useState<string[]>(ENTITY_RARITIES);
+    const [rarityFilter, setRarityFilter] = useState<string>("all");
     // ── search (server-side, debounced) ─────────────────────────────
     const [searchInput, setSearchInput] = useState(() => searchParams.get("search") ?? "");
     const [searchQuery, setSearchQuery] = useState(() => searchParams.get("search") ?? "");
@@ -970,6 +971,8 @@ export default function EntitiesPage() {
     useEscapeLayer(sheetOpen, () => setSheetOpen(false), 1);
     const [deleteTarget, setDeleteTarget] = useState<EntityDefinition | null>(null);
     const [deleting, setDeleting] = useState(false);
+    const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+    const [bulkDeleteProgress, setBulkDeleteProgress] = useState<{ done: number; total: number } | null>(null);
     const [togglingEntityId, setTogglingEntityId] = useState<string | null>(null);
     // ── expandable rows ──────────────────────────────────────────────────────────
     const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -997,6 +1000,13 @@ export default function EntitiesPage() {
         getEntityDefinition(gameId, entity.id)
             .then((detail) => setDetailCache((prev) => ({ ...prev, [entity.id]: detail })))
             .catch(() => setDetailCache((prev) => ({ ...prev, [entity.id]: "error" })));
+    }
+    const filteredEntities = useMemo(() => rarityFilter === "all" ? entities : entities.filter((e) => e.rarity === rarityFilter), [entities, rarityFilter]);
+    const hasActiveFilters = !!searchQuery || typeFilter !== "all" || rarityFilter !== "all";
+    function clearFilters() {
+        clearSearch();
+        setTypeFilter("all");
+        setRarityFilter("all");
     }
     // ── initial load ─────────────────────────────────────────────────────────────
     const loadData = useCallback(async (silent = false) => {
@@ -1294,6 +1304,40 @@ export default function EntitiesPage() {
             setDeleting(false);
         }
     }
+    async function handleDeleteAll() {
+        const targets = filteredEntities;
+        if (targets.length === 0)
+            return;
+        setBulkDeleteProgress({ done: 0, total: targets.length });
+        const deletedIds = new Set<string>();
+        let lastError = "";
+        // Sequential on purpose: one request at a time keeps the load on the existing single-delete endpoint bounded.
+        for (const entity of targets) {
+            try {
+                await deleteEntityDefinition(gameId, entity.id);
+                deletedIds.add(entity.id);
+            }
+            catch (err) {
+                lastError = err instanceof ApiError ? err.message : t('entity.failedDelete');
+            }
+            setBulkDeleteProgress({ done: deletedIds.size, total: targets.length });
+        }
+        setEntities((prev) => prev.filter((e) => !deletedIds.has(e.id)));
+        setBulkDeleteProgress(null);
+        setBulkDeleteOpen(false);
+        getGame(gameId).then(setGame).catch(() => { });
+        const failed = targets.length - deletedIds.size;
+        if (failed > 0) {
+            toast({
+                title: t('common.error'),
+                description: `${t('entity.deleteAllPartial').replace('{failed}', String(failed)).replace('{total}', String(targets.length))} ${lastError}`.trim(),
+                variant: "destructive",
+            });
+        }
+        else {
+            toast({ title: t('common.deleted'), description: t('entity.deleteAllDone').replace('{count}', String(deletedIds.size)) });
+        }
+    }
     // ── render ────────────────────────────────────────────────────────────────────
     return (<div className="container mx-auto py-6">
       {/* Breadcrumb */}
@@ -1376,6 +1420,15 @@ export default function EntitiesPage() {
                     {availableTypes.map((t) => (<SelectItem key={t} value={t} className="capitalize">{ENTITY_TYPE_LABELS[t] ?? t}</SelectItem>))}
                   </SelectContent>
                 </Select>
+                <Select value={rarityFilter} onValueChange={setRarityFilter}>
+                  <SelectTrigger id="entity-rarity-filter" className="w-[160px] shrink-0">
+                    <SelectValue placeholder={t('entity.allRarities')}/>
+                  </SelectTrigger>
+                  <SelectContent id="entity-rarity-filter-options">
+                    <SelectItem id="entity-rarity-filter-option-all" value="all">{t('entity.allRarities')}</SelectItem>
+                    {rarities.map((r) => (<SelectItem id={`entity-rarity-filter-option-${r}`} key={r} value={r}>{formatLabel(r)}</SelectItem>))}
+                  </SelectContent>
+                </Select>
                 <Button variant="outline" size="icon" onClick={() => loadData()} disabled={refreshing}>
                   <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}/>
                 </Button>
@@ -1403,15 +1456,15 @@ export default function EntitiesPage() {
                 <TableBody>
                   {loading ? (Array.from({ length: 5 }).map((_, i) => (<TableRow key={i}>
                         <TableCell colSpan={convPanelOpen && convActiveId ? 8 : 7}><Skeleton className="h-12 w-full"/></TableCell>
-                      </TableRow>))) : entities.length === 0 ? (<TableRow>
+                      </TableRow>))) : filteredEntities.length === 0 ? (<TableRow>
                       <TableCell colSpan={convPanelOpen && convActiveId ? 8 : 7} className="h-32 text-center text-muted-foreground">
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Skull className="h-8 w-8 opacity-20"/>
-                          <p>{searchQuery ? t('entity.noEntitiesFound') : t('entity.createFirstEntity')}</p>
-                          {searchQuery && <Button variant="link" onClick={clearSearch}>{t('entity.adjustFilters')}</Button>}
+                          <p>{hasActiveFilters ? t('entity.noEntitiesFound') : t('entity.createFirstEntity')}</p>
+                          {hasActiveFilters && <Button id="entity-clear-filters" variant="link" onClick={clearFilters}>{t('entity.adjustFilters')}</Button>}
                         </div>
                       </TableCell>
-                    </TableRow>) : (entities.map((entity) => {
+                    </TableRow>) : (filteredEntities.map((entity) => {
             const isExpanded = expandedId === entity.id;
             const detail = detailCache[entity.id];
             return (<Fragment key={entity.id}>
@@ -1508,6 +1561,12 @@ export default function EntitiesPage() {
                 </TableBody>
               </Table>
             </div>
+
+            <div id="entity-list-footer" className="flex justify-end">
+                <Button id="entity-delete-all" variant="outline" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setBulkDeleteOpen(true)} disabled={loading || filteredEntities.length === 0}>
+                  <Trash2 className="mr-2 h-4 w-4"/> {t('entity.deleteAllButton').replace('{count}', String(filteredEntities.length))}
+                </Button>
+              </div>
           </TooltipProvider>
         </TabsContent>
 
@@ -1649,6 +1708,32 @@ export default function EntitiesPage() {
             <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               {deleting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin"/>}
               {t('common.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete-all confirmation */}
+      <AlertDialog open={bulkDeleteOpen} onOpenChange={(open) => {
+            if (!open && !bulkDeleteProgress)
+                setBulkDeleteOpen(false);
+        }}>
+        <AlertDialogContent id="entity-delete-all-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle id="entity-delete-all-title">{t('entity.deleteAllTitle')}</AlertDialogTitle>
+            <AlertDialogDescription id="entity-delete-all-desc">
+              {t('entity.deleteAllDesc').replace('{count}', String(filteredEntities.length))}
+              {hasActiveFilters ? ` ${t('entity.deleteAllFilteredNote')}` : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {bulkDeleteProgress && (<p id="entity-delete-all-progress" className="text-sm text-muted-foreground">
+              {t('entity.deleteAllProgress').replace('{done}', String(bulkDeleteProgress.done)).replace('{total}', String(bulkDeleteProgress.total))}
+            </p>)}
+          <AlertDialogFooter>
+            <AlertDialogCancel id="entity-delete-all-cancel" disabled={!!bulkDeleteProgress}>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction id="entity-delete-all-confirm" onClick={(e) => { e.preventDefault(); handleDeleteAll(); }} disabled={!!bulkDeleteProgress} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {bulkDeleteProgress && <Loader2 className="h-4 w-4 mr-1.5 animate-spin"/>}
+              {t('entity.deleteAllConfirm').replace('{count}', String(filteredEntities.length))}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

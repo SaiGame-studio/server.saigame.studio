@@ -93,7 +93,6 @@ export function EntityPoolTab({ gameId }: {
         is_active: true,
         metadata: {},
     });
-    const [createEntries, setCreateEntries] = useState<CreatePoolEntryRow[]>([]);
     const [editForm, setEditForm] = useState<CreatePoolFormState>(emptyCreateForm());
     const [editEntries, setEditEntries] = useState<CreatePoolEntryRow[]>([]);
     const [creating, setCreating] = useState(false);
@@ -186,7 +185,6 @@ export function EntityPoolTab({ gameId }: {
         setEditForm(emptyCreateForm());
         cancelCreateMetaEdit();
         cancelEditMetaEdit();
-        setCreateEntries([]);
         setEditEntries([]);
         setCreateEntityConvContext(undefined);
     }
@@ -381,17 +379,10 @@ export function EntityPoolTab({ gameId }: {
                 metadata: metadata ?? {},
             }
             : emptyCreateForm();
-        const nextEntries = draft && Array.isArray(draft.entries)
-            ? await Promise.all(draft.entries
-                .filter((entry) => entry && typeof entry === 'object' && !Array.isArray(entry))
-                .slice(0, MAX_POOL_CREATE_ENTRIES)
-                .map((entry) => resolveCreateEntryDraft(entry as Record<string, unknown>)))
-            : [];
         setSheetMode("create");
         setEditingPoolId(null);
         setCreateForm(nextForm);
         cancelCreateMetaEdit();
-        setCreateEntries(nextEntries.length > 0 ? nextEntries : [newEntryRow()]);
         setAutoSlug(!(nextForm.pool_key?.trim()));
         setCreateEntityConvContext(context);
         setCreateOpen(true);
@@ -456,19 +447,6 @@ export function EntityPoolTab({ gameId }: {
             return entity.id;
         }
         return trimmed;
-    }
-    function addCreateEntry() {
-        setCreateEntries(prev => {
-            if (prev.length >= MAX_POOL_CREATE_ENTRIES)
-                return prev;
-            return [...prev, newEntryRow()];
-        });
-    }
-    function updateCreateEntry(id: string, patch: Partial<CreatePoolEntryRow>) {
-        setCreateEntries(prev => prev.map(row => row.id === id ? { ...row, ...patch } : row));
-    }
-    function removeCreateEntry(id: string) {
-        setCreateEntries(prev => prev.filter(row => row.id !== id));
     }
     const loadPools = useCallback(async (isRefresh = false) => {
         if (isRefresh)
@@ -623,10 +601,6 @@ export function EntityPoolTab({ gameId }: {
     const handleCreatePool = async () => {
         if (!createForm.pool_key.trim() || !createForm.name.trim())
             return;
-        if (createEntries.length === 0) {
-            toast({ title: t('common.validation'), description: t('entity.fixJsonErrors'), variant: "destructive" });
-            return;
-        }
         setCreating(true);
         try {
             let created = await createEntityPool(gameId, {
@@ -640,17 +614,6 @@ export function EntityPoolTab({ gameId }: {
                     ...(Object.keys(sanitizedMetadata).length > 0 ? { metadata: sanitizedMetadata } : {}),
                     ...(createForm.is_active === false ? { is_active: false } : {}),
                 });
-            }
-            for (const entry of createEntries) {
-                const entity_definition_id = await resolveEntityDefinitionId(entry.entity_definition_id);
-                if (!entity_definition_id) {
-                    throw new Error(t('entity.fixJsonErrors'));
-                }
-                const weight = Number(entry.weight);
-                if (!Number.isFinite(weight) || weight < MIN_ENTRY_WEIGHT || weight > MAX_ENTRY_WEIGHT) {
-                    throw new Error(t('entity.fixJsonErrors'));
-                }
-                await createEntityPoolEntry(gameId, created.id, { entity_definition_id, weight });
             }
             setPools(prev => [created, ...prev]);
             if (createEntityConvContext?.convId && createEntityConvContext.turnId && createEntityConvContext.responseIdx != null && createEntityConvContext.entityPoolIdx != null) {
@@ -689,8 +652,9 @@ export function EntityPoolTab({ gameId }: {
                 })
                     .catch(() => { });
             }
-            toast({ title: t('common.added'), description: t('entity.poolCreated').replace('{name}', created.name) });
             resetPoolSheet();
+            // Entities are added afterwards from the expanded pool row.
+            setExpandedId(created.id);
         }
         catch (err) {
             const msg = err instanceof ApiError ? err.message : t('entity.failedSave');
@@ -989,26 +953,6 @@ export function EntityPoolTab({ gameId }: {
                   </Button>)}
               </div>
             </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <Label>{t('entity.poolEntries')}</Label>
-                <span className="text-xs text-muted-foreground">
-                  {createEntries.length}/{MAX_POOL_CREATE_ENTRIES}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('entity.poolEntriesHint')}
-              </p>
-              <div className="space-y-3">
-                {createEntries.length === 0 ? (<div className="rounded-md border border-dashed border-muted-foreground/30 bg-muted/20 px-3 py-4 text-sm text-muted-foreground">
-                    {t('entity.noEntriesInPool')}
-                  </div>) : (createEntries.map((row, idx) => (<CreatePoolEntryRow key={row.id} gameId={gameId} row={row} index={idx} disabled={creating} canRemove={createEntries.length > 1} onChange={(patch) => updateCreateEntry(row.id, patch)} onRemove={() => removeCreateEntry(row.id)}/>)))}
-              </div>
-              <Button type="button" variant="outline" size="sm" className="w-full gap-2" onClick={addCreateEntry} disabled={creating || createEntries.length >= MAX_POOL_CREATE_ENTRIES} title={createEntries.length >= MAX_POOL_CREATE_ENTRIES ? t('entity.entriesLimitReached').replace('{max}', String(MAX_POOL_CREATE_ENTRIES)) : undefined}>
-                <Plus className="h-4 w-4"/>
-                {t('entity.addEntry')}
-              </Button>
-            </div>
             </div>
           </ScrollArea>
           <SheetFooter>
@@ -1017,9 +961,7 @@ export function EntityPoolTab({ gameId }: {
             </SheetClose>
               <Button onClick={handleCreatePool} disabled={creating
             || !createForm.pool_key.trim()
-            || !createForm.name.trim()
-            || createEntries.length === 0
-            || createEntries.some((entry) => !entry.entity_definition_id.trim() || !entry.weight.trim())}>
+            || !createForm.name.trim()}>
                 {creating && <Loader2 className="h-4 w-4 mr-2 animate-spin"/>}
                 Create New
               </Button>
@@ -1442,13 +1384,14 @@ function PoolExpandedContent({ pool, gameId, onSaved, }: {
         }
     }
     const [deletingEntryId, setDeletingEntryId] = useState<string | null>(null);
+    const [entryDeleteTarget, setEntryDeleteTarget] = useState<EntityPoolEntry | null>(null);
     async function handleDeleteEntry(entryId: string) {
         setDeletingEntryId(entryId);
         try {
             await deleteEntityPoolEntry(gameId, pool.id, entryId);
             const updated = await getEntityPool(gameId, pool.id);
             setDetail(updated);
-            toast({ title: t('common.deleted') });
+            setEntryDeleteTarget(null);
         }
         catch (err) {
             const msg = err instanceof ApiError ? err.message : t('entity.failedDeleteEntry');
@@ -1888,7 +1831,7 @@ function PoolExpandedContent({ pool, gameId, onSaved, }: {
                         </div>) : (<span className="text-muted-foreground text-xs">—</span>)}
                     </TableCell>
                     <TableCell className="py-1.5">
-                      <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10 opacity-0 group-hover/expand:opacity-100 transition-opacity" disabled={deletingEntryId === entry.id} onClick={(e) => { e.stopPropagation(); handleDeleteEntry(entry.id); }}>
+                      <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10 opacity-0 group-hover/expand:opacity-100 transition-opacity" disabled={deletingEntryId === entry.id} onClick={(e) => { e.stopPropagation(); setEntryDeleteTarget(entry); }}>
                         {deletingEntryId === entry.id ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <Trash2 className="h-3.5 w-3.5"/>}
                       </Button>
                     </TableCell>
@@ -1898,5 +1841,30 @@ function PoolExpandedContent({ pool, gameId, onSaved, }: {
             </Table>
           </div>)}
       </div>
+
+      <AlertDialog open={!!entryDeleteTarget} onOpenChange={(open) => {
+            if (!open && !deletingEntryId)
+                setEntryDeleteTarget(null);
+        }}>
+        <AlertDialogContent id={`entity-pool-entry-delete-dialog-${pool.id}`}>
+          <AlertDialogHeader>
+            <AlertDialogTitle id="entity-pool-entry-delete-title">{t('entity.deleteEntryTitle')}</AlertDialogTitle>
+            <AlertDialogDescription id="entity-pool-entry-delete-desc">
+              {t('entity.deleteEntryDesc').replace('{name}', entryDeleteTarget?.entity_name ?? '').replace('{pool}', pool.name)}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel id="entity-pool-entry-delete-cancel" disabled={!!deletingEntryId}>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction id="entity-pool-entry-delete-confirm" onClick={(e) => {
+            e.preventDefault();
+            if (entryDeleteTarget)
+                handleDeleteEntry(entryDeleteTarget.id);
+        }} disabled={!!deletingEntryId} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {deletingEntryId ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}
+              {t('common.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>);
 }
