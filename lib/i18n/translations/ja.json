@@ -3548,6 +3548,8 @@
     "weightNonNegative": "ウェイトは0以上でなければなりません",
     "failedAddEntry": "エントリーの追加に失敗しました",
     "failedDeleteEntry": "エントリーの削除に失敗しました",
+    "deleteEntryTitle": "プールからエンティティを削除しますか？",
+    "deleteEntryDesc": "「{name}」がプール「{pool}」から削除されます。エンティティ定義自体は残ります。",
     "failedUpdateWeight": "ウェイトの更新に失敗しました",
     "failedUpdate": "更新に失敗しました",
     "poolLimitReached": "ゲームあたり最大 {max} プールに達しました",

@@ -3589,6 +3589,8 @@
     "weightNonNegative": "Weight must be a non-negative number",
     "failedAddEntry": "Failed to add entry",
     "failedDeleteEntry": "Failed to delete entry",
+    "deleteEntryTitle": "Remove entity from pool?",
+    "deleteEntryDesc": "\"{name}\" will be removed from the pool \"{pool}\". The entity definition itself is kept.",
     "failedUpdateWeight": "Failed to update weight",
     "failedUpdate": "Failed to update",
     "poolLimitReached": "Maximum {max} pools per game reached",

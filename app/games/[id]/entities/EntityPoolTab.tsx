@@ -1442,13 +1442,14 @@ function PoolExpandedContent({ pool, gameId, onSaved, }: {
         }
     }
     const [deletingEntryId, setDeletingEntryId] = useState<string | null>(null);
+    const [entryDeleteTarget, setEntryDeleteTarget] = useState<EntityPoolEntry | null>(null);
     async function handleDeleteEntry(entryId: string) {
         setDeletingEntryId(entryId);
         try {
             await deleteEntityPoolEntry(gameId, pool.id, entryId);
             const updated = await getEntityPool(gameId, pool.id);
             setDetail(updated);
-            toast({ title: t('common.deleted') });
+            setEntryDeleteTarget(null);
         }
         catch (err) {
             const msg = err instanceof ApiError ? err.message : t('entity.failedDeleteEntry');
@@ -1888,7 +1889,7 @@ function PoolExpandedContent({ pool, gameId, onSaved, }: {
                         </div>) : (<span className="text-muted-foreground text-xs">—</span>)}
                     </TableCell>
                     <TableCell className="py-1.5">
-                      <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10 opacity-0 group-hover/expand:opacity-100 transition-opacity" disabled={deletingEntryId === entry.id} onClick={(e) => { e.stopPropagation(); handleDeleteEntry(entry.id); }}>
+                      <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10 opacity-0 group-hover/expand:opacity-100 transition-opacity" disabled={deletingEntryId === entry.id} onClick={(e) => { e.stopPropagation(); setEntryDeleteTarget(entry); }}>
                         {deletingEntryId === entry.id ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <Trash2 className="h-3.5 w-3.5"/>}
                       </Button>
                     </TableCell>
@@ -1898,5 +1899,30 @@ function PoolExpandedContent({ pool, gameId, onSaved, }: {
             </Table>
           </div>)}
       </div>
+
+      <AlertDialog open={!!entryDeleteTarget} onOpenChange={(open) => {
+            if (!open && !deletingEntryId)
+                setEntryDeleteTarget(null);
+        }}>
+        <AlertDialogContent id={`entity-pool-entry-delete-dialog-${pool.id}`}>
+          <AlertDialogHeader>
+            <AlertDialogTitle id="entity-pool-entry-delete-title">{t('entity.deleteEntryTitle')}</AlertDialogTitle>
+            <AlertDialogDescription id="entity-pool-entry-delete-desc">
+              {t('entity.deleteEntryDesc').replace('{name}', entryDeleteTarget?.entity_name ?? '').replace('{pool}', pool.name)}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel id="entity-pool-entry-delete-cancel" disabled={!!deletingEntryId}>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction id="entity-pool-entry-delete-confirm" onClick={(e) => {
+            e.preventDefault();
+            if (entryDeleteTarget)
+                handleDeleteEntry(entryDeleteTarget.id);
+        }} disabled={!!deletingEntryId} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {deletingEntryId ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}
+              {t('common.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>);
 }

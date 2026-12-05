@@ -3555,6 +3555,8 @@
     "weightNonNegative": "Trọng số không được âm",
     "failedAddEntry": "Thêm mục thất bại",
     "failedDeleteEntry": "Xóa mục thất bại",
+    "deleteEntryTitle": "Xóa entity khỏi pool?",
+    "deleteEntryDesc": "\"{name}\" sẽ bị xóa khỏi pool \"{pool}\". Entity definition vẫn được giữ nguyên.",
     "failedUpdateWeight": "Cập nhật trọng số thất bại",
     "failedUpdate": "Cập nhật thất bại",
     "poolLimitReached": "Đã đạt giới hạn {max} pools mỗi game",
