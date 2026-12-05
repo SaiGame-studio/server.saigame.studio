@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useCallback, useRef, Fragment } from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef, Fragment } from "react";
 import { toSlugUnderscore } from "@/lib/utils";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -942,6 +942,7 @@ export default function EntitiesPage() {
     const [typeFilter, setTypeFilter] = useState<EntityType | "all">("all");
     const [availableTypes, setAvailableTypes] = useState<EntityType[]>(DEFAULT_ENTITY_TYPES);
     const [rarities, setRarities] = useState<string[]>(ENTITY_RARITIES);
+    const [rarityFilter, setRarityFilter] = useState<string>("all");
     // ── search (server-side, debounced) ─────────────────────────────
     const [searchInput, setSearchInput] = useState(() => searchParams.get("search") ?? "");
     const [searchQuery, setSearchQuery] = useState(() => searchParams.get("search") ?? "");
@@ -997,6 +998,13 @@ export default function EntitiesPage() {
         getEntityDefinition(gameId, entity.id)
             .then((detail) => setDetailCache((prev) => ({ ...prev, [entity.id]: detail })))
             .catch(() => setDetailCache((prev) => ({ ...prev, [entity.id]: "error" })));
+    }
+    const filteredEntities = useMemo(() => rarityFilter === "all" ? entities : entities.filter((e) => e.rarity === rarityFilter), [entities, rarityFilter]);
+    const hasActiveFilters = !!searchQuery || typeFilter !== "all" || rarityFilter !== "all";
+    function clearFilters() {
+        clearSearch();
+        setTypeFilter("all");
+        setRarityFilter("all");
     }
     // ── initial load ─────────────────────────────────────────────────────────────
     const loadData = useCallback(async (silent = false) => {
@@ -1376,6 +1384,15 @@ export default function EntitiesPage() {
                     {availableTypes.map((t) => (<SelectItem key={t} value={t} className="capitalize">{ENTITY_TYPE_LABELS[t] ?? t}</SelectItem>))}
                   </SelectContent>
                 </Select>
+                <Select value={rarityFilter} onValueChange={setRarityFilter}>
+                  <SelectTrigger id="entity-rarity-filter" className="w-[160px] shrink-0">
+                    <SelectValue placeholder={t('entity.allRarities')}/>
+                  </SelectTrigger>
+                  <SelectContent id="entity-rarity-filter-options">
+                    <SelectItem id="entity-rarity-filter-option-all" value="all">{t('entity.allRarities')}</SelectItem>
+                    {rarities.map((r) => (<SelectItem id={`entity-rarity-filter-option-${r}`} key={r} value={r}>{formatLabel(r)}</SelectItem>))}
+                  </SelectContent>
+                </Select>
                 <Button variant="outline" size="icon" onClick={() => loadData()} disabled={refreshing}>
                   <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}/>
                 </Button>
@@ -1403,15 +1420,15 @@ export default function EntitiesPage() {
                 <TableBody>
                   {loading ? (Array.from({ length: 5 }).map((_, i) => (<TableRow key={i}>
                         <TableCell colSpan={convPanelOpen && convActiveId ? 8 : 7}><Skeleton className="h-12 w-full"/></TableCell>
-                      </TableRow>))) : entities.length === 0 ? (<TableRow>
+                      </TableRow>))) : filteredEntities.length === 0 ? (<TableRow>
                       <TableCell colSpan={convPanelOpen && convActiveId ? 8 : 7} className="h-32 text-center text-muted-foreground">
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Skull className="h-8 w-8 opacity-20"/>
-                          <p>{searchQuery ? t('entity.noEntitiesFound') : t('entity.createFirstEntity')}</p>
-                          {searchQuery && <Button variant="link" onClick={clearSearch}>{t('entity.adjustFilters')}</Button>}
+                          <p>{hasActiveFilters ? t('entity.noEntitiesFound') : t('entity.createFirstEntity')}</p>
+                          {hasActiveFilters && <Button id="entity-clear-filters" variant="link" onClick={clearFilters}>{t('entity.adjustFilters')}</Button>}
                         </div>
                       </TableCell>
-                    </TableRow>) : (entities.map((entity) => {
+                    </TableRow>) : (filteredEntities.map((entity) => {
             const isExpanded = expandedId === entity.id;
             const detail = detailCache[entity.id];
             return (<Fragment key={entity.id}>

@@ -3428,6 +3428,7 @@
     "searchByKey": "Search by key…",
     "searchPlaceholder": "Search by name, key, or ID…",
     "allTypes": "すべての種別",
+    "allRarities": "すべてのレアリティ",
     "newEntity": "新規エンティティ",
     "linkToConv": "会話にリンク",
     "linkToConvGoal": "エンティティ定義を探索: {name}",

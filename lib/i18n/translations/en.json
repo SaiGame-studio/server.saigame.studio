@@ -3469,6 +3469,7 @@
     "searchByKey": "Search by key…",
     "searchPlaceholder": "Search by name, key, or ID…",
     "allTypes": "All types",
+    "allRarities": "All rarities",
     "newEntity": "New Entity",
     "linkToConv": "Link to conversation",
     "linkToConvGoal": "Explore entity definition: {name}",

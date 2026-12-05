@@ -3435,6 +3435,7 @@
     "searchByKey": "Tìm theo key…",
     "searchPlaceholder": "Tìm theo tên, key hoặc ID…",
     "allTypes": "Tất cả loại",
+    "allRarities": "Tất cả độ hiếm",
     "newEntity": "Tạo thực thể",
     "linkToConv": "Liên kết với hội thoại",
     "linkToConvGoal": "Khám phá entity definition: {name}",
