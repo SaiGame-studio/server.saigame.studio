@@ -971,6 +971,8 @@ export default function EntitiesPage() {
     useEscapeLayer(sheetOpen, () => setSheetOpen(false), 1);
     const [deleteTarget, setDeleteTarget] = useState<EntityDefinition | null>(null);
     const [deleting, setDeleting] = useState(false);
+    const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+    const [bulkDeleteProgress, setBulkDeleteProgress] = useState<{ done: number; total: number } | null>(null);
     const [togglingEntityId, setTogglingEntityId] = useState<string | null>(null);
     // ── expandable rows ──────────────────────────────────────────────────────────
     const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -1302,6 +1304,40 @@ export default function EntitiesPage() {
             setDeleting(false);
         }
     }
+    async function handleDeleteAll() {
+        const targets = filteredEntities;
+        if (targets.length === 0)
+            return;
+        setBulkDeleteProgress({ done: 0, total: targets.length });
+        const deletedIds = new Set<string>();
+        let lastError = "";
+        // Sequential on purpose: one request at a time keeps the load on the existing single-delete endpoint bounded.
+        for (const entity of targets) {
+            try {
+                await deleteEntityDefinition(gameId, entity.id);
+                deletedIds.add(entity.id);
+            }
+            catch (err) {
+                lastError = err instanceof ApiError ? err.message : t('entity.failedDelete');
+            }
+            setBulkDeleteProgress({ done: deletedIds.size, total: targets.length });
+        }
+        setEntities((prev) => prev.filter((e) => !deletedIds.has(e.id)));
+        setBulkDeleteProgress(null);
+        setBulkDeleteOpen(false);
+        getGame(gameId).then(setGame).catch(() => { });
+        const failed = targets.length - deletedIds.size;
+        if (failed > 0) {
+            toast({
+                title: t('common.error'),
+                description: `${t('entity.deleteAllPartial').replace('{failed}', String(failed)).replace('{total}', String(targets.length))} ${lastError}`.trim(),
+                variant: "destructive",
+            });
+        }
+        else {
+            toast({ title: t('common.deleted'), description: t('entity.deleteAllDone').replace('{count}', String(deletedIds.size)) });
+        }
+    }
     // ── render ────────────────────────────────────────────────────────────────────
     return (<div className="container mx-auto py-6">
       {/* Breadcrumb */}
@@ -1525,6 +1561,12 @@ export default function EntitiesPage() {
                 </TableBody>
               </Table>
             </div>
+
+            <div id="entity-list-footer" className="flex justify-end">
+                <Button id="entity-delete-all" variant="outline" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setBulkDeleteOpen(true)} disabled={loading || filteredEntities.length === 0}>
+                  <Trash2 className="mr-2 h-4 w-4"/> {t('entity.deleteAllButton').replace('{count}', String(filteredEntities.length))}
+                </Button>
+              </div>
           </TooltipProvider>
         </TabsContent>
 
@@ -1666,6 +1708,32 @@ export default function EntitiesPage() {
             <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               {deleting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin"/>}
               {t('common.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete-all confirmation */}
+      <AlertDialog open={bulkDeleteOpen} onOpenChange={(open) => {
+            if (!open && !bulkDeleteProgress)
+                setBulkDeleteOpen(false);
+        }}>
+        <AlertDialogContent id="entity-delete-all-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle id="entity-delete-all-title">{t('entity.deleteAllTitle')}</AlertDialogTitle>
+            <AlertDialogDescription id="entity-delete-all-desc">
+              {t('entity.deleteAllDesc').replace('{count}', String(filteredEntities.length))}
+              {hasActiveFilters ? ` ${t('entity.deleteAllFilteredNote')}` : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {bulkDeleteProgress && (<p id="entity-delete-all-progress" className="text-sm text-muted-foreground">
+              {t('entity.deleteAllProgress').replace('{done}', String(bulkDeleteProgress.done)).replace('{total}', String(bulkDeleteProgress.total))}
+            </p>)}
+          <AlertDialogFooter>
+            <AlertDialogCancel id="entity-delete-all-cancel" disabled={!!bulkDeleteProgress}>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction id="entity-delete-all-confirm" onClick={(e) => { e.preventDefault(); handleDeleteAll(); }} disabled={!!bulkDeleteProgress} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {bulkDeleteProgress && <Loader2 className="h-4 w-4 mr-1.5 animate-spin"/>}
+              {t('entity.deleteAllConfirm').replace('{count}', String(filteredEntities.length))}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
