@@ -3521,7 +3521,6 @@
     "poolKeyReadonly": "プールキーは作成後に変更できません。",
     "poolName": "プール名",
     "poolDescription": "説明",
-    "poolCreated": "\"{name}\" を作成しました",
     "poolUpdated": "\"{name}\" を更新しました",
     "poolDeleted": "\"{name}\" を削除しました",
     "noPoolsFound": "エンティティプールが見つかりません",

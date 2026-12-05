@@ -3562,7 +3562,6 @@
     "poolKeyReadonly": "Pool key cannot be changed after creation.",
     "poolName": "Pool Name",
     "poolDescription": "Description",
-    "poolCreated": "\"{name}\" created",
     "poolUpdated": "\"{name}\" updated",
     "poolDeleted": "\"{name}\" deleted",
     "noPoolsFound": "No entity pools found",

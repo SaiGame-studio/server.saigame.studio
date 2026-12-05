@@ -3528,7 +3528,6 @@
     "poolKeyReadonly": "Không thể thay đổi khóa nhóm sau khi tạo.",
     "poolName": "Tên Pool",
     "poolDescription": "Mô tả",
-    "poolCreated": "Đã tạo \"{name}\"",
     "poolUpdated": "Đã cập nhật \"{name}\"",
     "poolDeleted": "Đã xóa \"{name}\"",
     "noPoolsFound": "Không tìm thấy entity pool nào",
