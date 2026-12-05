@@ -4232,6 +4232,7 @@
     },
     "luaArticles": {
       "hello-world": "Hello World 入門",
+      "install-lua-skill": "Lua スクリプトスキルのインストール",
       "enemy-definition": "敵の定義",
       "entity-definition-writer": "Entity Definition Writer",
       "entity-pool": "エンティティプール",

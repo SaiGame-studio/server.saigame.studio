@@ -4239,6 +4239,7 @@
     },
     "luaArticles": {
       "hello-world": "Bài đầu tiên: Hello World",
+      "install-lua-skill": "Cài skill viết Lua Script",
       "enemy-definition": "Định nghĩa kẻ địch",
       "entity-definition-writer": "Entity Definition Writer",
       "entity-pool": "Pool thực thể",

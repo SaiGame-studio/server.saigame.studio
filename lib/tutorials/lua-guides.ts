@@ -23,6 +23,11 @@ export const LUA_GUIDE_ARTICLES: StaticArticle[] = [
         "group": "hello-world"
     },
     {
+        "slug": "install-lua-skill",
+        "titleKey": "tutorials.luaArticles.install-lua-skill",
+        "group": "hello-world"
+    },
+    {
         "slug": "enemy-definition",
         "titleKey": "tutorials.luaArticles.enemy-definition",
         "group": "battle"
