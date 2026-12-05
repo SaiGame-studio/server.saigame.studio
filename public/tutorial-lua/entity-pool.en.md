@@ -17,24 +17,35 @@ Entity Pools act as containers that allow Lua Scripts to manage groups of enemie
 
 ## 3. Configuration Workflow
 
-### a. Assigning Weights
+### a. Creating a Pool
+1. Open your game's **Entities** page and select the **Pool** tab.
+2. Press **New Pool**, then enter a **Pool Name**. The **Pool Key** is generated from the name; you can edit it before creating. Description, Active and Metadata are optional.
+3. Press **Create New**. The panel creates an empty pool; it has no entities field.
+4. The new pool opens in the list. Press **+** next to **Entries** to add entities to it.
+
+> **Note:** The **Pool Key** cannot be changed after the pool is created. Lua scripts find the pool by this key.
+
+### b. Assigning Weights
 Every entity added to a pool must be assigned a **Weight**.  When the battle starts, the script queries the pool. If using random selection, the engine calculates the sum of all weights in the pool to determine the outcome.
 
 | Parameter | Requirement | Description |
 | :--- | :--- | :--- |
-| **Weight** | Required (Integer) | Determines the probability of an entity being selected during a random pick. |
+| **Weight** | Required (Integer, 0–10,000, default 100) | Determines the probability of an entity being selected during a random pick. An entry with weight 0 is never picked at random. |
 
 ![alt](/tutorial-lua/entity-pool/step-02.png)
 
 > **Note** > If your Battle Script logic does not use weighted randomization (e.g., you are selecting enemies by index), the weight value is elective. You may enter any placeholder value.
 
-### b. Gacha Pack Integration
+### c. Removing Entities
+Press the trash icon on an entry, then confirm, to remove that entity from the pool. The entity definition itself is kept.
+
+### d. Gacha Pack Integration
 Entity Pools are not limited to combat logic. You can link a pool to specific **Gacha Packs** to serve as reward distributions within your battle scripts. This automates the transition from "Enemy Defeated" to "Loot Granted."
 ![alt](/tutorial-lua/entity-pool/step-03.png)
 
 ---
 
 ## 4. Get ready for battle
-1. Add your predefined enemies to the pool.
+1. Create the pool, then add your predefined enemies to it.
 2. Configure weights if randomization is required for your encounter.
 
