@@ -4,7 +4,7 @@ Write and run your first **server-side Lua script** on Sai Server, then call it 
 - create a Lua script in the web editor,
 - load the Hello World sample and run it with a test payload,
 - run the same script from Unity with `BattleScript`,
-- manage script files from Unity with `LuaScriptManager`.
+- manage script files from Unity with `LuaScriptWriter`.
 
 ## Before you start
 
@@ -107,7 +107,7 @@ public class HelloLua : MonoBehaviour
 
 ## Step 5 (optional): Manage scripts from Unity
 
-The `LuaScriptManager` component keeps your scripts as `.lua` files in `Assets/SaiGame/LuaScript/Scripts`, so you can edit them in your code editor and keep them in version control.
+The `LuaScriptWriter` component keeps your scripts as `.lua` files in `Assets/SaiGame/LuaScript/Scripts`, so you can edit them in your code editor and keep them in version control.
 
 - **Load Scripts** – list the scripts on the server and match them with local files.
 - **Download** – save a server script to a local file.

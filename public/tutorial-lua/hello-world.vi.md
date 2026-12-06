@@ -4,7 +4,7 @@ Viết và chạy **script Lua phía server** đầu tiên trên Sai Server, r�
 - tạo script Lua trong web editor,
 - tải mẫu Hello World và chạy với payload thử,
 - chạy cùng script từ Unity bằng `BattleScript`,
-- quản lý file script từ Unity bằng `LuaScriptManager`.
+- quản lý file script từ Unity bằng `LuaScriptWriter`.
 
 ## Chuẩn bị
 
@@ -107,7 +107,7 @@ public class HelloLua : MonoBehaviour
 
 ## Bước 5 (tùy chọn): Quản lý script từ Unity
 
-Component `LuaScriptManager` lưu script thành file `.lua` trong `Assets/SaiGame/LuaScript/Scripts`, để bạn sửa bằng code editor và đưa vào version control.
+Component `LuaScriptWriter` lưu script thành file `.lua` trong `Assets/SaiGame/LuaScript/Scripts`, để bạn sửa bằng code editor và đưa vào version control.
 
 - **Load Scripts** – liệt kê script trên server và khớp với file local.
 - **Download** – lưu script trên server thành file local.

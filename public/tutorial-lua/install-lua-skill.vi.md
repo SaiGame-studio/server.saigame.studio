@@ -56,12 +56,12 @@ Dùng cách này nếu bạn không muốn thêm marketplace: tải file skill v
 ## Tải skill
 
 1. Mở [SaiGame-studio/ss-unity releases](https://github.com/SaiGame-studio/ss-unity/releases).
-2. Ở bản release mới nhất, trong mục **Assets**, tải file `ss-go-lua-ai-contract-pack-vX.X.X.zip`.
-3. Giải nén. Bạn sẽ có thư mục `ss-go-lua-ai-contract-pack/` chứa thư mục `.agents` và `.saigame`.
+2. Ở bản release mới nhất, trong mục **Assets**, tải file `ss-go-lua-skill-vX.X.X.zip`.
+3. Giải nén. Bạn sẽ có thư mục `ss-go-lua-skill/` chứa thư mục `.agents` và `.saigame`.
 
 ## Chép vào dự án
 
-1. Chép **nội dung bên trong** `ss-go-lua-ai-contract-pack/` (thư mục `.agents` và `.saigame`, không chép thư mục ngoài cùng) vào thư mục gốc của dự án Unity, tức thư mục chứa `Assets/`. Gộp chung nếu các thư mục này đã có sẵn.
+1. Chép **nội dung bên trong** `ss-go-lua-skill/` (thư mục `.agents` và `.saigame`, không chép thư mục ngoài cùng) vào thư mục gốc của dự án Unity, tức thư mục chứa `Assets/`. Gộp chung nếu các thư mục này đã có sẵn.
 
 ```text
 <your-unity-project>/
@@ -79,7 +79,7 @@ Các thư mục có tên bắt đầu bằng dấu chấm bị ẩn: bật hiể
 
 Tải file zip ở bản release mới nhất và chép lại, ghi đè file cũ. Phiên bản đang cài nằm trong `.saigame/manifest.json`.
 
-**Không tìm thấy skill?** Kiểm tra `SKILL.md` nằm ở `.agents/skills/ss-go-lua/SKILL.md` (hoặc `.claude/skills/ss-go-lua/SKILL.md` với Claude Code), không bị kẹp trong thêm một thư mục `ss-go-lua-ai-contract-pack`.
+**Không tìm thấy skill?** Kiểm tra `SKILL.md` nằm ở `.agents/skills/ss-go-lua/SKILL.md` (hoặc `.claude/skills/ss-go-lua/SKILL.md` với Claude Code), không bị kẹp trong thêm một thư mục `ss-go-lua-skill`.
 
 <!-- /tabs -->
 

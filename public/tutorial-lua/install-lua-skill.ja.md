@@ -56,12 +56,12 @@ codex plugin marketplace add SaiGame-studio/agent-plugins
 ## スキルをダウンロードする
 
 1. [SaiGame-studio/ss-unity のリリース](https://github.com/SaiGame-studio/ss-unity/releases) を開きます。
-2. 最新リリースの **Assets** から `ss-go-lua-ai-contract-pack-vX.X.X.zip` をダウンロードします。
-3. 解凍します。`.agents` フォルダーと `.saigame` フォルダーを含む `ss-go-lua-ai-contract-pack/` フォルダーができます。
+2. 最新リリースの **Assets** から `ss-go-lua-skill-vX.X.X.zip` をダウンロードします。
+3. 解凍します。`.agents` フォルダーと `.saigame` フォルダーを含む `ss-go-lua-skill/` フォルダーができます。
 
 ## プロジェクトにコピーする
 
-1. `ss-go-lua-ai-contract-pack/` の **中身**（外側のフォルダーではなく `.agents` と `.saigame`）を、Unity プロジェクトのルートフォルダー（`Assets/` があるフォルダー）にコピーします。同名のフォルダーが既にある場合は統合します。
+1. `ss-go-lua-skill/` の **中身**（外側のフォルダーではなく `.agents` と `.saigame`）を、Unity プロジェクトのルートフォルダー（`Assets/` があるフォルダー）にコピーします。同名のフォルダーが既にある場合は統合します。
 
 ```text
 <your-unity-project>/
@@ -79,7 +79,7 @@ codex plugin marketplace add SaiGame-studio/agent-plugins
 
 最新リリースの zip をダウンロードし、古いファイルを上書きしてコピーし直します。インストール済みのバージョンは `.saigame/manifest.json` で確認できます。
 
-**スキルが見つからない場合：** `SKILL.md` が `.agents/skills/ss-go-lua/SKILL.md`（Claude Code では `.claude/skills/ss-go-lua/SKILL.md`）にあり、余分な `ss-go-lua-ai-contract-pack` フォルダーの中に入っていないか確認してください。
+**スキルが見つからない場合：** `SKILL.md` が `.agents/skills/ss-go-lua/SKILL.md`（Claude Code では `.claude/skills/ss-go-lua/SKILL.md`）にあり、余分な `ss-go-lua-skill` フォルダーの中に入っていないか確認してください。
 
 <!-- /tabs -->
 

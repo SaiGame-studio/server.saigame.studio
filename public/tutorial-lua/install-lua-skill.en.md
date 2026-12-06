@@ -56,12 +56,12 @@ Use this when you prefer not to add a marketplace: download the skill files and 
 ## Download the skill
 
 1. Open [SaiGame-studio/ss-unity releases](https://github.com/SaiGame-studio/ss-unity/releases).
-2. In the latest release, under **Assets**, download `ss-go-lua-ai-contract-pack-vX.X.X.zip`.
-3. Unzip it. You get a folder `ss-go-lua-ai-contract-pack/` that holds a `.agents` folder and a `.saigame` folder.
+2. In the latest release, under **Assets**, download `ss-go-lua-skill-vX.X.X.zip`.
+3. Unzip it. You get a folder `ss-go-lua-skill/` that holds a `.agents` folder and a `.saigame` folder.
 
 ## Copy it into your project
 
-1. Copy the **contents** of `ss-go-lua-ai-contract-pack/` (the `.agents` and `.saigame` folders, not the outer folder) into the root folder of your Unity project, the folder that holds `Assets/`. Merge them with folders that already exist.
+1. Copy the **contents** of `ss-go-lua-skill/` (the `.agents` and `.saigame` folders, not the outer folder) into the root folder of your Unity project, the folder that holds `Assets/`. Merge them with folders that already exist.
 
 ```text
 <your-unity-project>/
@@ -79,7 +79,7 @@ Folders whose names start with a dot are hidden: turn on hidden items in File Ex
 
 Download the zip from the newest release and copy it again, replacing the old files. The installed version is in `.saigame/manifest.json`.
 
-**The skill is not found?** Check that `SKILL.md` is at `.agents/skills/ss-go-lua/SKILL.md` (or `.claude/skills/ss-go-lua/SKILL.md` for Claude Code), not inside an extra `ss-go-lua-ai-contract-pack` folder.
+**The skill is not found?** Check that `SKILL.md` is at `.agents/skills/ss-go-lua/SKILL.md` (or `.claude/skills/ss-go-lua/SKILL.md` for Claude Code), not inside an extra `ss-go-lua-skill` folder.
 
 <!-- /tabs -->
 
