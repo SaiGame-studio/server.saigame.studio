@@ -4,7 +4,7 @@ Sai Server で最初の **サーバーサイド Lua スクリプト** を書い�
 - Web エディターで Lua スクリプトを作成する
 - Hello World サンプルを読み込み、テスト用ペイロードで実行する
 - `BattleScript` で同じスクリプトを Unity から実行する
-- `LuaScriptManager` で Unity からスクリプトファイルを管理する
+- `LuaScriptWriter` で Unity からスクリプトファイルを管理する
 
 ## 事前準備
 
@@ -107,7 +107,7 @@ public class HelloLua : MonoBehaviour
 
 ## ステップ 5（任意）：Unity からスクリプトを管理する
 
-`LuaScriptManager` コンポーネントはスクリプトを `Assets/SaiGame/LuaScript/Scripts` に `.lua` ファイルとして保存するため、コードエディターで編集し、バージョン管理できます。
+`LuaScriptWriter` コンポーネントはスクリプトを `Assets/SaiGame/LuaScript/Scripts` に `.lua` ファイルとして保存するため、コードエディターで編集し、バージョン管理できます。
 
 - **Load Scripts** – サーバー上のスクリプトを一覧表示し、ローカルファイルと照合
 - **Download** – サーバーのスクリプトをローカルファイルに保存
