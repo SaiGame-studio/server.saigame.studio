@@ -30,7 +30,7 @@ export function SendMailForm({ gameId, form, setForm, loading, onSubmit, onRecei
     const { locale } = useLanguage();
     const { t } = useTranslation(locale);
     const [openItemDropdown, setOpenItemDropdown] = useState<number | null>(null);
-    const [searchQuery, setSearchQuery] = useState("");
+    const [selectedItemNames, setSelectedItemNames] = useState<Record<string, string>>({});
     // Player search state
     const [playerSearchOpen, setPlayerSearchOpen] = useState(false);
     const [playerSearchQuery, setPlayerSearchQuery] = useState("");
@@ -71,7 +71,7 @@ export function SendMailForm({ gameId, form, setForm, loading, onSubmit, onRecei
         setPlayerSearchQuery("");
     };
     // Use the caching hook for item profiles
-    const { itemProfiles, error, loadItemProfiles, clearCache } = useItemProfilesCache(gameId);
+    const { itemProfiles, loading: itemsLoading, error, loadItemProfiles } = useItemProfilesCache(gameId);
     // When receiver_id is set (e.g. from URL) and we have no display name yet, fetch player info
     useEffect(() => {
         if (!form.receiver_id || !isValidUUID(form.receiver_id) || selectedPlayerName)
@@ -84,10 +84,6 @@ export function SendMailForm({ gameId, form, setForm, loading, onSubmit, onRecei
         })
             .catch(() => { });
     }, [form.receiver_id]); // intentionally omit selectedPlayerName to avoid re-running after it's set
-    // Clear cache when component mounts (user re-enters the page)
-    useEffect(() => {
-        clearCache();
-    }, [gameId, clearCache]);
     const updateAttachment = (index: number, field: string, value: any) => {
         const newAttachments = [...form.attachments];
         newAttachments[index] = { ...newAttachments[index], [field]: value };
@@ -243,32 +239,47 @@ export function SendMailForm({ gameId, form, setForm, loading, onSubmit, onRecei
 
                 <div id={`mailbox-attachment-item-field-${index}`} className="mailbox-attachment-item-field space-y-2">
                   <Label id={`mailbox-attachment-item-label-${index}`} className="mailbox-field-label">{t('mailbox.labelItemDefinition')}</Label>
-                  <Popover open={openItemDropdown === index} onOpenChange={(open) => setOpenItemDropdown(open ? index : null)}>
+                  <Popover open={openItemDropdown === index} onOpenChange={(open) => {
+                    setOpenItemDropdown(open ? index : null);
+                    if (open)
+                        loadItemProfiles();
+                  }}>
                     <PopoverTrigger asChild>
                       <Button id={`mailbox-attachment-item-select-btn-${index}`} variant="outline" role="combobox" aria-expanded={openItemDropdown === index} className="mailbox-attachment-item-select-btn w-full justify-between">
                         {attachment.definition_id
-                ? itemProfiles.find((item) => item.id === attachment.definition_id)?.name || t('mailbox.selectItem')
+                ? selectedItemNames[attachment.definition_id] ?? itemProfiles.find((item) => item.id === attachment.definition_id)?.name ?? attachment.definition_id
                 : t('mailbox.selectItem')}
                         <ChevronsUpDown id={`mailbox-attachment-item-select-chevron-${index}`} className="mailbox-attachment-item-select-chevron ml-2 h-4 w-4 shrink-0 opacity-50"/>
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent id={`mailbox-attachment-item-popover-${index}`} className="mailbox-attachment-item-popover w-[300px] p-0">
-                      <Command id={`mailbox-attachment-item-command-${index}`} className="mailbox-attachment-item-command">
-                        <CommandInput id={`mailbox-attachment-item-search-input-${index}`} className="mailbox-attachment-item-search-input" placeholder={t('mailbox.searchItems')} onValueChange={(value) => {
-                setSearchQuery(value);
-                loadItemProfiles(value);
-            }}/>
+                      <Command id={`mailbox-attachment-item-command-${index}`} className="mailbox-attachment-item-command" shouldFilter={false}>
+                        <CommandInput id={`mailbox-attachment-item-search-input-${index}`} className="mailbox-attachment-item-search-input" placeholder={t('mailbox.searchItems')} onValueChange={loadItemProfiles}/>
                         <CommandList id={`mailbox-attachment-item-list-${index}`} className="mailbox-attachment-item-list">
-                          <CommandEmpty id={`mailbox-attachment-item-empty-${index}`} className="mailbox-attachment-item-empty">{t('mailbox.noItemsFound')}</CommandEmpty>
-                          <CommandGroup id={`mailbox-attachment-item-group-${index}`} className="mailbox-attachment-item-group">
-                            {itemProfiles.map((item) => (<CommandItem id={`mailbox-attachment-item-option-${index}-${item.id}`} className="mailbox-attachment-item-option" key={item.id} onSelect={(currentValue) => {
-                    updateAttachment(index, "definition_id", currentValue === attachment.definition_id ? "" : item.id);
-                    setOpenItemDropdown(null);
-                }}>
-                                <Check id={`mailbox-attachment-item-option-check-${index}-${item.id}`} className={`mailbox-attachment-item-option-check mr-2 h-4 w-4 ${attachment.definition_id === item.id ? "opacity-100" : "opacity-0"}`}/>
-                                {item.name} ({item.item_code})
-                              </CommandItem>))}
-                          </CommandGroup>
+                          {itemsLoading ? (
+                            <div id={`mailbox-attachment-item-loading-${index}`} role="status" className="py-6 text-center text-sm text-muted-foreground">{t('common.loading')}</div>
+                          ) : itemProfiles.length === 0 ? (
+                            <CommandEmpty id={`mailbox-attachment-item-empty-${index}`} className="mailbox-attachment-item-empty">{t(error ? 'mailbox.errorLoadingItems' : 'mailbox.noItemsFound')}</CommandEmpty>
+                          ) : (
+                            <CommandGroup id={`mailbox-attachment-item-group-${index}`} className="mailbox-attachment-item-group">
+                              {itemProfiles.map((item) => (
+                                <CommandItem
+                                  id={`mailbox-attachment-item-option-${index}-${item.id}`}
+                                  className="mailbox-attachment-item-option"
+                                  key={item.id}
+                                  value={item.id}
+                                  onSelect={() => {
+                                    setSelectedItemNames((names) => ({ ...names, [item.id]: item.name }));
+                                    updateAttachment(index, "definition_id", item.id === attachment.definition_id ? "" : item.id);
+                                    setOpenItemDropdown(null);
+                                  }}
+                                >
+                                  <Check id={`mailbox-attachment-item-option-check-${index}-${item.id}`} className={`mailbox-attachment-item-option-check mr-2 h-4 w-4 ${attachment.definition_id === item.id ? "opacity-100" : "opacity-0"}`}/>
+                                  {item.name} ({item.item_code})
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          )}
                         </CommandList>
                       </Command>
                     </PopoverContent>
