@@ -10,9 +10,11 @@ import { useAuth } from "@/contexts/auth-context";
 import { updateUserTimezone } from "@/lib/api";
 import { SITE_NAME } from "@/lib/utils/site-config";
 import { getUserTimezone } from "@/lib/utils/date-utils";
+import { useTranslation } from "@/lib/i18n/use-translation";
 export function Footer() {
     const version = process.env.NEXT_PUBLIC_APP_VERSION;
     const { user, refreshUser } = useAuth();
+    const { t } = useTranslation();
     const [timezone, setTimezone] = useState<string>("");
     const [time, setTime] = useState<string>("");
     const [timezoneValue, setTimezoneValue] = useState("");
@@ -55,7 +57,7 @@ export function Footer() {
     }
     return (<footer id="app-footer" className="shrink-0 border-t py-2 px-4 text-xs text-muted-foreground flex items-center justify-between gap-3">
       <TipsBanner />
-      <div id="app-footer-details" className="flex items-center gap-3">
+      <div id="app-footer-details" className="flex flex-wrap items-center gap-x-3 gap-y-1">
       {timezone && (<span id="app-footer-timezone" className="app-footer-timezone flex items-center gap-1 opacity-60" title={`Dates and times are shown in: ${timezone}`}>
           <Clock id="app-footer-timezone-icon" className="app-footer-timezone-icon h-3 w-3"/>
           <span id="app-footer-timezone-editor" className="app-footer-timezone-editor flex items-center">
@@ -83,6 +85,12 @@ export function Footer() {
               </Popover>
             </span>
         </span>)}
+      <a id="app-footer-privacy-link" href={t("legal.privacyPolicyUrl")} className="app-footer-privacy-link text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+        {t("legal.privacyPolicy")}
+      </a>
+      <a id="app-footer-transaction-policies-link" href={t("legal.transactionPoliciesUrl")} className="app-footer-transaction-policies-link text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+        {t("legal.transactionPolicies")}
+      </a>
       <span className="flex items-center gap-1">
         <Package className="h-3 w-3"/>
         {SITE_NAME} {version} • {new Date().getFullYear()}

@@ -5187,5 +5187,11 @@
     "edit": "Edit shop text",
     "nameRequired": "English shop name is required.",
     "saveFailed": "Failed to save shop text."
+  },
+  "legal": {
+    "privacyPolicy": "Privacy Policy",
+    "privacyPolicyUrl": "https://saigame.studio/privacy-policy/",
+    "transactionPolicies": "Transaction Policies",
+    "transactionPoliciesUrl": "https://saigame.studio/transaction-policies/"
   }
 }

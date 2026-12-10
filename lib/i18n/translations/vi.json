@@ -5212,5 +5212,11 @@
     "edit": "Sửa nội dung shop",
     "nameRequired": "Cần nhập tên shop bằng tiếng Anh.",
     "saveFailed": "Không thể lưu nội dung shop."
+  },
+  "legal": {
+    "privacyPolicy": "Chính sách bảo mật",
+    "privacyPolicyUrl": "https://saigame.studio/vi/privacy-policy/",
+    "transactionPolicies": "Chính sách giao dịch",
+    "transactionPoliciesUrl": "https://saigame.studio/vi/transaction-policies/"
   }
 }
