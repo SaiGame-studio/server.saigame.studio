@@ -10,9 +10,11 @@ import { useAuth } from "@/contexts/auth-context";
 import { updateUserTimezone } from "@/lib/api";
 import { SITE_NAME } from "@/lib/utils/site-config";
 import { getUserTimezone } from "@/lib/utils/date-utils";
+import { useTranslation } from "@/lib/i18n/use-translation";
 export function Footer() {
     const version = process.env.NEXT_PUBLIC_APP_VERSION;
     const { user, refreshUser } = useAuth();
+    const { t } = useTranslation();
     const [timezone, setTimezone] = useState<string>("");
     const [time, setTime] = useState<string>("");
     const [timezoneValue, setTimezoneValue] = useState("");
@@ -83,6 +85,9 @@ export function Footer() {
               </Popover>
             </span>
         </span>)}
+      <a id="app-footer-privacy-link" href={t("legal.privacyPolicyUrl")} className="app-footer-privacy-link hover:text-foreground hover:underline">
+        {t("legal.privacyPolicy")}
+      </a>
       <span className="flex items-center gap-1">
         <Package className="h-3 w-3"/>
         {SITE_NAME} {version} • {new Date().getFullYear()}

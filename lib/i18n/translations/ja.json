@@ -5144,5 +5144,9 @@
     "edit": "ショップの内容を編集",
     "nameRequired": "英語のショップ名を入力してください。",
     "saveFailed": "ショップの内容を保存できませんでした。"
+  },
+  "legal": {
+    "privacyPolicy": "プライバシーポリシー",
+    "privacyPolicyUrl": "https://saigame.studio/ja/privacy-policy/"
   }
 }
