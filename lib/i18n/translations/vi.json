@@ -5215,6 +5215,8 @@
   },
   "legal": {
     "privacyPolicy": "Chính sách bảo mật",
-    "privacyPolicyUrl": "https://saigame.studio/vi/privacy-policy/"
+    "privacyPolicyUrl": "https://saigame.studio/vi/privacy-policy/",
+    "transactionPolicies": "Chính sách giao dịch",
+    "transactionPoliciesUrl": "https://saigame.studio/vi/transaction-policies/"
   }
 }

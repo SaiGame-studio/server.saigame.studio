@@ -5190,6 +5190,8 @@
   },
   "legal": {
     "privacyPolicy": "Privacy Policy",
-    "privacyPolicyUrl": "https://saigame.studio/privacy-policy/"
+    "privacyPolicyUrl": "https://saigame.studio/privacy-policy/",
+    "transactionPolicies": "Transaction Policies",
+    "transactionPoliciesUrl": "https://saigame.studio/transaction-policies/"
   }
 }

@@ -5147,6 +5147,8 @@
   },
   "legal": {
     "privacyPolicy": "プライバシーポリシー",
-    "privacyPolicyUrl": "https://saigame.studio/ja/privacy-policy/"
+    "privacyPolicyUrl": "https://saigame.studio/ja/privacy-policy/",
+    "transactionPolicies": "取引ポリシー",
+    "transactionPoliciesUrl": "https://saigame.studio/ja/transaction-policies/"
   }
 }

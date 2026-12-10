@@ -57,7 +57,7 @@ export function Footer() {
     }
     return (<footer id="app-footer" className="shrink-0 border-t py-2 px-4 text-xs text-muted-foreground flex items-center justify-between gap-3">
       <TipsBanner />
-      <div id="app-footer-details" className="flex items-center gap-3">
+      <div id="app-footer-details" className="flex flex-wrap items-center gap-x-3 gap-y-1">
       {timezone && (<span id="app-footer-timezone" className="app-footer-timezone flex items-center gap-1 opacity-60" title={`Dates and times are shown in: ${timezone}`}>
           <Clock id="app-footer-timezone-icon" className="app-footer-timezone-icon h-3 w-3"/>
           <span id="app-footer-timezone-editor" className="app-footer-timezone-editor flex items-center">
@@ -85,8 +85,11 @@ export function Footer() {
               </Popover>
             </span>
         </span>)}
-      <a id="app-footer-privacy-link" href={t("legal.privacyPolicyUrl")} className="app-footer-privacy-link hover:text-foreground hover:underline">
+      <a id="app-footer-privacy-link" href={t("legal.privacyPolicyUrl")} className="app-footer-privacy-link text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
         {t("legal.privacyPolicy")}
+      </a>
+      <a id="app-footer-transaction-policies-link" href={t("legal.transactionPoliciesUrl")} className="app-footer-transaction-policies-link text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+        {t("legal.transactionPolicies")}
       </a>
       <span className="flex items-center gap-1">
         <Package className="h-3 w-3"/>
