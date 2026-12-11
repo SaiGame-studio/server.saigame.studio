@@ -94,17 +94,17 @@ function ArticleGroup({ section, group, articles, selectedSlug, onSelect, level 
     };
     const id = `${section.idPrefix}-menu-group-${group.key}`;
     return (<div id={id}>
-      <button id={`${id}-toggle`} type="button" aria-expanded={isOpen} onClick={toggle} className={MENU_ITEM_CLASS} style={indent(level)}>
+      <button id={`${id}-toggle`} type="button" aria-expanded={isOpen} aria-controls={`${id}-items`} onClick={toggle} className={MENU_ITEM_CLASS} style={indent(level)}>
         {t(group.titleKey)}
         <span id={`${id}-meta`} className="ml-auto flex items-center gap-1">
           <span id={`${id}-count`} className="text-xs text-muted-foreground bg-muted rounded-full px-1.5 py-0.5 leading-none">{children.length || directArticles.length}</span>
           {isOpen ? <ChevronDown className="h-3 w-3 flex-shrink-0"/> : <ChevronRight className="h-3 w-3 flex-shrink-0"/>}
         </span>
       </button>
-      {isOpen && (<div id={`${id}-items`}>
+      <div id={`${id}-items`} hidden={!isOpen}>
           {directArticles.map((article) => (<ArticleLink key={article.slug} section={section} article={article} selected={article.slug === selectedSlug} level={level + 1} onSelect={onSelect}/>))}
           {children.map((child) => (<ArticleGroup key={child.key} section={section} group={child} articles={articles} selectedSlug={selectedSlug} onSelect={onSelect} level={level + 1}/>))}
-        </div>)}
+      </div>
     </div>);
 }
 
