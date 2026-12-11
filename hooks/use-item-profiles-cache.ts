@@ -1,5 +1,18 @@
 import { useState, useEffect, useRef } from "react";
-import { fetchGameItemProfiles } from "@/lib/item-profile-api";
+import { authFetch } from "@/lib/api-client";
+/** Fetches the first 50 item definitions of a game, optionally filtered by name. */
+async function fetchGameItemProfiles(gameId: string, name?: string): Promise<any[]> {
+    const params = new URLSearchParams({ limit: '50', offset: '0' });
+    if (name && name.trim())
+        params.set('name', name.trim());
+    const res = await authFetch(`/api/v1/games/${gameId}/items?${params.toString()}`, {
+        headers: { Accept: "application/json" },
+    });
+    if (!res.ok)
+        throw new Error("Failed to fetch item profiles");
+    const data = await res.json();
+    return data.items || [];
+}
 interface CacheEntry {
     data: any[];
     timestamp: number;

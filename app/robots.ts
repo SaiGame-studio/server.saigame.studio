@@ -5,7 +5,7 @@ import { APP_URL } from "@/lib/structured-data";
 // so crawlers (search engines and AI crawlers alike) are kept out of it.
 const SIGNED_IN_AREAS = [
     "/admin", "/dashboard", "/doc", "/example", "/forbidden", "/games", "/payment", "/profile",
-    "/roadmap", "/server-offline", "/servers", "/studios", "/teams",
+    "/roadmap", "/server-offline", "/studios", "/teams",
     "/forgot-password", "/reset-password", "/google-login-success",
 ];
 

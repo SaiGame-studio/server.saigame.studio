@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { BookOpen, LayoutDashboard, Brush, Gamepad2, Users, Server, Puzzle, ShoppingBag, Package, Gift, Wallet, Cog, Shield, ChevronRight, ExternalLink, AlertCircle, CheckCircle2, Info, Zap, Star, Activity, Hash, Terminal, UserCircle, KeyRound, Layers, Swords, BarChart2, } from "lucide-react";
+import { BookOpen, LayoutDashboard, Brush, Gamepad2, Users, Puzzle, ShoppingBag, Package, Gift, Wallet, Cog, Shield, ChevronRight, ExternalLink, AlertCircle, CheckCircle2, Info, Zap, Star, Activity, Hash, Terminal, UserCircle, KeyRound, Layers, Swords, BarChart2, } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -41,7 +41,6 @@ const SECTIONS: Section[] = [
         icon: <Gamepad2 className="h-4 w-4"/>,
         sub: [
             { id: "games-create", label: "Create a Game" },
-            { id: "games-servers", label: "Servers" },
             { id: "games-teams", label: "Teams" },
             { id: "games-users", label: "Game Users" },
         ],
@@ -233,8 +232,8 @@ export default function DocPage() {
         </Heading1>
 
         <p className="text-muted-foreground text-sm leading-relaxed">
-          Sai's Admin is a multi-tenant game-server management platform. It lets <strong>studio owners</strong> create
-          and configure game servers, manage teams and players, build in-game economies (items, shops, gacha), and scale
+          Sai's Admin is a multi-tenant game backend platform. It lets <strong>studio owners</strong> create
+          and configure games, manage teams and players, build in-game economies (items, shops, gacha), and scale
           capacity through the plugin system. Super-admins can manage all resources platform-wide.
         </p>
 
@@ -339,7 +338,6 @@ export default function DocPage() {
             { field: "status", type: "enum", desc: "development | alpha | beta | released | archived." },
             { field: "is_active", type: "boolean", desc: "Whether the game is accepting API calls from clients." },
             { field: "config.max_players", type: "number", desc: "Soft cap on concurrent users (CCU). Enforced by plugin limits." },
-            { field: "config.server_region", type: "string", desc: "Preferred region for new servers (e.g. us-west, ap-southeast)." },
         ]}/>
 
         <Heading2 id="games-create">Create a Game</Heading2>
@@ -348,19 +346,7 @@ export default function DocPage() {
             'Fill in name, description, and game type.',
             'Choose the initial player capacity via config.max_players.',
             'Click Create. The Common plugin is auto-granted (10 CCU, 1 shop, 1,000 profiles).',
-            'You can now configure Servers, Items, Shops, etc. from the game detail page.',
-        ]}/>
-
-        <Heading2 id="games-servers">Servers</Heading2>
-        <p className="text-sm text-muted-foreground">
-          Each game can have multiple servers (instances). Servers appear under{" "}
-          <code className="text-xs bg-muted px-1 py-0.5 rounded">/servers/:id</code> or the Servers tab inside a game.
-        </p>
-        <PropTable rows={[
-            { field: "name", type: "string", desc: "Server label shown to players." },
-            { field: "status", type: "enum", desc: "online | offline | starting | stopping | maintenance." },
-            { field: "players_online", type: "number", desc: "Current CCU on this server." },
-            { field: "region", type: "string", desc: "Physical region of the server." },
+            'You can now configure Items, Shops, etc. from the game detail page.',
         ]}/>
 
         <Heading2 id="games-teams">Teams</Heading2>
