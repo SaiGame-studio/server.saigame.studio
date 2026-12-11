@@ -3,7 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { ValidLocale } from "@/lib/i18n/config";
 import ReactCountryFlag from "react-country-flag";
-const languages = [
+export const languages = [
     {
         code: 'en' as ValidLocale,
         name: 'English',

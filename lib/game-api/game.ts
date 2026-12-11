@@ -100,16 +100,6 @@ export async function deleteGame(gameId: string, proof: TwoFactorProof = {}): Pr
     await api.delete(`/api/v1/games/${gameId}`, { body: proof, suppressToast: true });
 }
 
-/** Fetches all item profiles of a game */
-export async function fetchGameItemProfiles(gameId: string, params?: Record<string, string>): Promise<any[]> {
-    let query = '';
-    if (params) {
-        query = '?' + new URLSearchParams(params).toString();
-    }
-    const data = await api.get(`/api/games/${gameId}/item-profiles${query}`);
-    return data.data || [];
-}
-
 /** Fetches all teams assigned to a specific game */
 export async function fetchGameTeams(gameId: string): Promise<Team[]> {
     const data = await api.get(`/api/v1/games/${gameId}/teams`);

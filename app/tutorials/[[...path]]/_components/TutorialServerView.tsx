@@ -11,6 +11,8 @@ import { tutorialMarkdownComponents } from "@/lib/tutorials/markdown-components"
 import type { ResolvedTutorial } from "@/lib/tutorials/server";
 import type { Category } from "@/lib/tutorials/types";
 import { getActiveChildren } from "@/lib/tutorials/categories";
+import { STATIC_SECTIONS, getOwnStaticArticles } from "@/lib/tutorial-static-sections";
+import { getStaticArticleTitle, translateEn } from "@/lib/tutorials/static-articles-server";
 
 // Theme-neutral prose: the visitor's theme is only known on the client.
 const PROSE = "prose prose-sm max-w-none text-foreground prose-headings:text-foreground prose-p:text-foreground prose-li:text-foreground prose-strong:text-foreground prose-code:text-foreground prose-a:text-primary";
@@ -62,6 +64,17 @@ export function TutorialServerView({ data }: { data: ServerViewData }) {
     }
     // the page's "Learning Center" heading (TutorialsClient) titles this list
     return (<nav id="tutorials-server-index">
+      {STATIC_SECTIONS.map((section) => (<details id={`tutorials-server-index-${section.path}`} key={section.path} className="mb-2">
+          <summary id={`tutorials-server-index-${section.path}-title`}>{translateEn(section.tabLabelKey)}</summary>
+          <ul id={`tutorials-server-index-${section.path}-articles`} className="space-y-1 pl-4">
+            {getOwnStaticArticles(section).map((article) => {
+                const id = `tutorials-server-index-${section.path}-${article.slug}`;
+                return (<li key={article.slug} id={id}>
+                    <a id={`${id}-link`} href={`/tutorials/${section.path}/${article.slug}`} className="text-primary hover:underline">{getStaticArticleTitle(article)}</a>
+                  </li>);
+            })}
+          </ul>
+        </details>))}
       <CategoryLinks id="tutorials-server-index-categories" categories={data.roots}/>
     </nav>);
 }

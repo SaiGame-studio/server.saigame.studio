@@ -2,7 +2,7 @@
 import { Globe, Palette } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { LanguageSelector } from "@/components/ui/language-selector";
+import { LanguageSelector, languages } from "@/components/ui/language-selector";
 import { ThemeSelector } from "@/components/ui/theme-selector";
 import { useTranslation } from "@/lib/i18n/use-translation";
 import { TwoFactorSettings } from "@/components/two-factor-settings";
@@ -26,7 +26,7 @@ export function SettingsContent() {
             <div className="space-y-0.5 min-w-0">
               <Label className="text-base">{t('settings.interfaceLanguage')}</Label>
               <div className="text-sm text-muted-foreground">
-                {t('settings.current')}: {locale === 'en' ? 'English' : 'Tiếng Việt'}
+                {t('settings.current')}: {languages.find((lang) => lang.code === locale)?.nativeName ?? locale}
               </div>
             </div>
             <LanguageSelector />

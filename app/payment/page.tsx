@@ -924,7 +924,7 @@ function PaymentPageContent() {
                         {t('payment.tryAgain')}
                       </Button>
                     </CardContent>
-                  </Card>) : txData?.transactions?.length === 0 ? (<Card>
+                  </Card>) : txData && !txData.transactions?.length ? (<Card>
                     <CardContent className="py-10 text-center text-sm text-muted-foreground">
                       {t('payment.noTransactions')}
                     </CardContent>
@@ -985,7 +985,7 @@ function PaymentPageContent() {
                         {t('payment.tryAgain')}
                       </Button>
                     </CardContent>
-                  </Card>) : sgemTxData?.transactions?.length === 0 ? (<Card id="payment-use-sgem-empty-card">
+                  </Card>) : sgemTxData && !sgemTxData.transactions?.length ? (<Card id="payment-use-sgem-empty-card">
                     <CardContent id="payment-use-sgem-empty-content" className="py-10 text-center text-sm text-muted-foreground">
                       <span id="payment-use-sgem-empty-text">{t('payment.noTransactions')}</span>
                     </CardContent>
