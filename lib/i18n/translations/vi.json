@@ -4252,7 +4252,10 @@
       "api-reference-overview": "Tổng quan",
       "api-reference-functions": "Hàm"
     },
+    "loginToChat": "Đăng nhập để chat",
+    "chatUnavailable": "Chat hỗ trợ hiện không khả dụng.",
     "luaArticles": {
+      "battle-session-24h": "Tạo phiên chiến đấu 24 giờ",
       "hello-world": "Bài đầu tiên: Hello World",
       "install-lua-skill": "Cài skill viết Lua Script",
       "enemy-definition": "Định nghĩa kẻ địch",

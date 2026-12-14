@@ -4286,7 +4286,10 @@
       "api-reference-overview": "Overview",
       "api-reference-functions": "Functions"
     },
+    "loginToChat": "Sign in to chat",
+    "chatUnavailable": "Support chat is currently unavailable.",
     "luaArticles": {
+      "battle-session-24h": "Create a 24-hour battle session",
       "hello-world": "Hello World",
       "install-lua-skill": "Install the Lua Script Skill",
       "enemy-definition": "Enemy Definition",

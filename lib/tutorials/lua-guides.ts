@@ -58,6 +58,11 @@ export const LUA_GUIDE_ARTICLES: StaticArticle[] = [
         "group": "battle"
     },
     {
+        "slug": "battle-session-24h",
+        "titleKey": "tutorials.luaArticles.battle-session-24h",
+        "group": "battle"
+    },
+    {
         "slug": "overview",
         "titleKey": "tutorials.luaArticles.overview",
         "group": "api-reference"
