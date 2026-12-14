@@ -4245,7 +4245,10 @@
       "api-reference-overview": "概要",
       "api-reference-functions": "関数"
     },
+    "loginToChat": "ログインしてチャット",
+    "chatUnavailable": "現在サポートチャットを利用できません。",
     "luaArticles": {
+      "battle-session-24h": "24時間のバトルセッションを作成する",
       "hello-world": "Hello World 入門",
       "install-lua-skill": "Lua スクリプトスキルのインストール",
       "enemy-definition": "敵の定義",
