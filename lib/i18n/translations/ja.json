@@ -497,6 +497,7 @@
     "settingDailyQuestDaysHelp": "プレイヤーがデイリークエストを何日先まで前もって受けられるかを設定します。小さい値にすると毎日の来訪を促せます。デイリークエストの管理：",
     "settingTracingPlayerEventHelp": "このゲームのプレイヤーイベントを記録し、分析や追跡に利用できるようにします。",
     "settingLeaderboardTracingHelp": "このゲームでリーダーボードを使い、プレイヤーの順位を追跡できるようにします。",
+    "settingBattleSessionMax24hHelp": "Luaでバトルセッションの有効期間を最大24時間に設定できます。既定値は30分です。このゲームで有効にするには、Saiにお問い合わせください。",
     "settingViewIn": "確認：",
     "settingTracingAutoPost": "以上のプラグインが有効化されると自動的に有効になります。または管理者により付与されます。",
     "settingCannotChangeManually": "手動では変更できません。",
@@ -578,6 +579,7 @@
     "entityDefs": "エンティティ定義",
     "allowTracingPlayerEvent": "プレイヤーイベントのトレースを許可",
     "leaderboardTracing": "リーダーボードトレース",
+    "allowBattleSessionMax24h": "最大24時間のバトルセッションを許可",
     "tracingDescPre": "",
     "tracingDescPost": "以上のプラグインが有効化されると自動的に有効になります。または管理者により付与されます。手動では変更できません。",
     "upgradeThisGame": "このゲームをアップグレード"

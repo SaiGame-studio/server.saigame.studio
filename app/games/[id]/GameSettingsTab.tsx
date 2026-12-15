@@ -116,6 +116,20 @@ export function GameSettingsTab({ game, onUpdate }: { game: Game; onUpdate: (upd
                     )}
                     control={lockedSwitch("leaderboard-tracing", game.settings?.leaderboard_tracing ?? false)}
                 />
+                <SettingRow
+                    id="allow-battle-session-max-24h"
+                    label={t("game.allowBattleSessionMax24h")}
+                    htmlFor="game-setting-allow-battle-session-max-24h-switch"
+                    description={(
+                        <>
+                            {t("game.settingBattleSessionMax24hHelp")}{" "}
+                            <Link id="game-setting-allow-battle-session-max-24h-link" href="/tutorials/lua-guides/battle-session-24h" className="font-medium text-blue-400 hover:underline">
+                                {t("tutorials.luaArticles.battle-session-24h")}
+                            </Link>
+                        </>
+                    )}
+                    control={lockedSwitch("allow-battle-session-max-24h", game.settings?.allow_battle_session_max_24h ?? false)}
+                />
             </section>
             <GameDangerZone game={game}/>
             {pendingSetting !== null && <GameSettingTwoFactorDialog game={game} setting={pendingSetting.key} enabled={pendingSetting.enabled} onUpdate={onUpdate} onClose={() => setPendingSetting(null)}/>}
