@@ -53,6 +53,7 @@ export interface Game {
         allow_player_trading?: boolean;
         allow_tracing_player_event?: boolean;
         leaderboard_tracing?: boolean;
+        allow_battle_session_max_24h?: boolean;
         quest_reward_delivery?: "mailbox" | "direct" | "";
         quest_mailbox_title?: string;
         quest_mailbox_body?: string;

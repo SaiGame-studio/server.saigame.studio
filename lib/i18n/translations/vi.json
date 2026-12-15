@@ -497,6 +497,7 @@
     "settingDailyQuestDaysHelp": "Số ngày tối đa người chơi có thể nhận trước nhiệm vụ hằng ngày. Giá trị nhỏ giúp người chơi quay lại game mỗi ngày. Quản lý nhiệm vụ hằng ngày tại",
     "settingTracingPlayerEventHelp": "Ghi lại các sự kiện của người chơi trong game để dùng cho phân tích và theo dõi.",
     "settingLeaderboardTracingHelp": "Cho phép game dùng bảng xếp hạng và theo dõi thứ hạng người chơi.",
+    "settingBattleSessionMax24hHelp": "Cho phép đặt thời lượng phiên chiến đấu tối đa 24 giờ trong Lua. Thời lượng mặc định là 30 phút. Liên hệ Sai để kích hoạt cho game này.",
     "settingViewIn": "Xem tại",
     "settingTracingAutoPost": " trở lên được kích hoạt, hoặc được cấp bởi Admin.",
     "settingCannotChangeManually": "Không thể thay đổi thủ công.",
@@ -578,6 +579,7 @@
     "entityDefs": "Định nghĩa thực thể",
     "allowTracingPlayerEvent": "Cho phép theo dõi sự kiện người chơi",
     "leaderboardTracing": "Theo dõi bảng xếp hạng",
+    "allowBattleSessionMax24h": "Cho phép phiên chiến đấu kéo dài đến 24 giờ",
     "tracingDescPre": "Tự động bật khi plugin ",
     "tracingDescPost": " trở lên được kích hoạt, hoặc được cấp bởi Admin. Không thể thay đổi thủ công.",
     "upgradeThisGame": "Nâng cấp game này"

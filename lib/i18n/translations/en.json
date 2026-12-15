@@ -497,6 +497,7 @@
     "settingDailyQuestDaysHelp": "How many days ahead players can pick up daily quests in advance. Lower values keep players coming back each day. Manage daily quests in",
     "settingTracingPlayerEventHelp": "Records player events from this game so they can be used for analytics and tracking.",
     "settingLeaderboardTracingHelp": "Lets this game use leaderboards and track player rankings.",
+    "settingBattleSessionMax24hHelp": "Lua scripts can set a battle session duration of up to 24 hours. The default is 30 minutes. Contact Sai to enable this for your game.",
     "settingViewIn": "View in",
     "settingTracingAutoPost": " plugin or above is activated, or granted by an Admin.",
     "settingCannotChangeManually": "Cannot be changed manually.",
@@ -578,6 +579,7 @@
     "entityDefs": "Entity Defs",
     "allowTracingPlayerEvent": "Allow tracing player event",
     "leaderboardTracing": "Leaderboard tracing",
+    "allowBattleSessionMax24h": "Allow 24-hour battle sessions",
     "tracingDescPre": "Automatically enabled when a ",
     "tracingDescPost": " plugin or above is activated, or granted by an Admin. Cannot be changed manually.",
     "upgradeThisGame": "Upgrade This Game"
