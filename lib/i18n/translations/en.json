@@ -4345,6 +4345,7 @@
       "quest-chain-quest": "Chain Quest",
       "quest-daily-quest": "Daily Quest",
       "leaderboard": "Leaderboard",
+      "matchmaking": "Matchmaking",
       "analytic": "Analytic"
     },
     "guides": {
@@ -4384,6 +4385,7 @@
       "15a-leaderboard": "Leaderboard",
       "leaderboard-admin-page": "Leaderboard Admin Page",
       "leaderboard-for-player": "Leaderboard for Player",
+      "matchmaking-modes": "Set up matchmaking modes",
       "event-type": "Event Type",
       "journey-and-node": "Journey and Node"
     },

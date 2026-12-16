@@ -55,6 +55,10 @@ export const BASIC_GUIDE_GROUPS: StaticArticleGroup[] = [
         "titleKey": "tutorials.guideGroups.leaderboard"
     },
     {
+        "key": "matchmaking",
+        "titleKey": "tutorials.guideGroups.matchmaking"
+    },
+    {
         "key": "analytic",
         "titleKey": "tutorials.guideGroups.analytic"
     }
@@ -255,6 +259,11 @@ export const BASIC_GUIDE_ARTICLES: StaticArticle[] = [
         "slug": "leaderboard-for-player",
         "titleKey": "tutorials.guides.leaderboard-for-player",
         "group": "leaderboard"
+    },
+    {
+        "slug": "matchmaking-modes",
+        "titleKey": "tutorials.guides.matchmaking-modes",
+        "group": "matchmaking"
     },
     {
         "slug": "event-type",

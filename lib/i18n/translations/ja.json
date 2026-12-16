@@ -4304,6 +4304,7 @@
       "quest-chain-quest": "チェーンクエスト",
       "quest-daily-quest": "デイリークエスト",
       "leaderboard": "リーダーボード",
+      "matchmaking": "マッチメイキング",
       "analytic": "分析的"
     },
     "guides": {
@@ -4343,6 +4344,7 @@
       "15a-leaderboard": "Leaderboard",
       "leaderboard-admin-page": "Leaderboard Admin Page",
       "leaderboard-for-player": "Leaderboard for Player",
+      "matchmaking-modes": "マッチメイキングモードの設定",
       "event-type": "Event Type",
       "journey-and-node": "Journey and Node"
     },
