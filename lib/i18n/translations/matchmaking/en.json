@@ -1,6 +1,6 @@
 {
   "duel": "Turn-based 1v1",
-  "duelDescription": "Two players can queue individually or join by invitation. Private play starts when both are ready.",
+  "duelDescription": "Two players can queue individually or join by invitation. Private play starts when the leader starts it with both ready.",
   "duelAccess": "Enable public matchmaking or private matches before enabling this mode.",
   "invalidPools": "Use 1–20 unique names per list. Each name can contain up to 32 lowercase letters, digits, dots, hyphens or underscores.",
   "title": "Matchmaking",
@@ -108,7 +108,7 @@
   },
   "startHelp": {
     "privateTitle": "Private room",
-    "private": "The match starts when every player in the room is ready and the room has at least this many players. With 1, a player who creates a room and marks ready starts alone.",
+    "private": "The leader can start the match (Start Match) once every other player in the room is ready and the room has at least this many players. With 1, a player who creates a room can start it alone. Ready alone never starts a match.",
     "publicTitle": "Public search",
     "public": "As soon as at least this many players are searching, they are put into a match, longest-waiting first, up to Max Players. The match does not wait for more players. A party always plays on one team and teams may differ by at most one player, so a party can wait for others: in versus, a party of 2 searching alone waits until someone joins the other team.",
     "matchTitle": "During the match",
@@ -177,7 +177,7 @@
     "note": "Decides how players of this mode find each other. You can switch at any time; the change applies to new searches and rooms.",
     "clientWarning": "The server lets you switch the matching style at any time.\nYour game client is outside the server's control.\nBefore switching a live mode, studio members must make sure the client supports the new style: a search screen for Pooling, a room list and room creation for Room.",
     "pool": "A player queues alone, or a party leader queues the whole party (Queue in Pool). Friends join a party with its invite code, or the leader adds them with their player code, up to Largest party. The server matches the players who waited longest as soon as enough are searching (Ready players to start), up to Max Players, keeps every party on one team and only matches players with the same gameplay region and build group. A search stops after the Max queue time.",
-    "room": "A player creates a room. Others pick it from the room list, or join with its room code when Allow room code is on. The match starts once every member is ready and the room has at least Ready players to start. There is no search time limit."
+    "room": "A player creates a room. Others pick it from the room list, or join with its room code when Allow room code is on. The leader starts the match (Start Match) once every other member is ready and the room has at least Ready players to start; the server never starts it on its own. There is no search time limit."
   },
   "transportHttp": "HTTP",
   "transportPhoton": "Photon",
@@ -232,9 +232,9 @@
     "reconnectTitle": "A player stops responding",
     "reconnect": "After 15 seconds without a request the player is marked disconnected and keeps the seat for {minutes} minutes. If they do not return in time, they lose the seat and nobody takes it.",
     "roomStartTitle": "Players in a room get ready",
-    "roomStart": "The match starts when every member is ready and the room has at least {start} players (at most {players}).",
+    "roomStart": "The leader can start the match once every other member is ready and the room has at least {start} players (at most {players}).",
     "roomBelowTitle": "A room with only {count} players",
-    "roomBelow": "Even when everyone is ready, the match does not start. Rooms have no search time limit.",
+    "roomBelow": "Even when everyone is ready, the leader cannot start the match. Rooms have no search time limit.",
     "roomTeamsVersusTitle": "Teams in a room",
     "roomTeamsVersus": "Seats are shuffled when the room starts, so players are split at random into {teams} teams of up to {size}. Friends in the same room can end up on different teams.",
     "roomTeamsCoopTitle": "Teams in a room",

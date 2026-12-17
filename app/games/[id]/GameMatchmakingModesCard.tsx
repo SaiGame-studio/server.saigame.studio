@@ -9,7 +9,6 @@ import { GameMatchmakingCheckboxRow } from "./GameMatchmakingCheckboxRow";
 import { CopyButton } from "@/components/CopyButton";
 import { ApiError } from "@/lib/api-client";
 import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -29,17 +28,19 @@ const matchingStyles = [["pool", "stylePool"], ["room", "styleRoom"]] as const;
 
 type Toggle = (typeof switches)[number]["field"];
 
+// Settings both styles share come first, so they keep their place when the style changes.
+// Pool-only settings (largest party, max queue time, then regions and build groups) follow.
 const summaryFields = [
     { field: "player_count", label: "playerCount" },
     { field: "team_setup", label: "teamSetup" },
     { field: "team_count", label: "teamCount" },
     { field: "team_size", label: "teamSize" },
-    { field: "max_party_size", label: "maxPartySize" },
     { field: "min_players_to_start", label: "minPlayersToStart" },
     { field: "game_rule", label: "rule" },
     { field: "match_controller", label: "matchController" },
     { field: "client_transport", label: "transport" },
     { field: "reconnect_grace_seconds", label: "reconnectGrace" },
+    { field: "max_party_size", label: "maxPartySize" },
     { field: "max_wait_seconds", label: "maxWait" },
 ] as const;
 
@@ -602,31 +603,25 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                 {selectedMode.matching_style !== "room" && <GameMatchmakingPoolValues mode={selectedMode}
                     disabled={creating || saving || deleting || !!editing}
                     save={(field, values) => persist(selectedMode, field, values)} help={(id, label, field) => fieldHelp(id, label, field)}/>}
-                <GameMatchmakingCheckboxRow id="game-matchmaking-leave-party" label={t("matchmaking.leaveParty")}
-                    option={t("matchmaking.leavePartyOption")} checked={selectedMode.leave_match_leaves_party ?? false}
-                    help={fieldHelp("game-matchmaking-leave-party", t("matchmaking.leaveParty"), "leave_party")}
-                    disabled={creating || saving || deleting || !!editing}
-                    onChange={checked => void persist(selectedMode, "leave_match_leaves_party", checked)}/>
-                <GameMatchmakingCheckboxRow id="game-matchmaking-join-in-progress" label={t("matchmaking.joinInProgress")}
-                    option={t("matchmaking.joinInProgressOption")} checked={selectedMode.allow_join_in_progress ?? false}
-                    help={fieldHelp("game-matchmaking-join-in-progress", t("matchmaking.joinInProgress"), "join_in_progress")}
-                    disabled={creating || saving || deleting || !!editing}
-                    onChange={checked => void persist(selectedMode, "allow_join_in_progress", checked)}/>
-                {/* Room codes only exist for rooms; the option is the last setting of a room-style mode. */}
-                {selectedMode.matching_style === "room" && <div id="game-matchmaking-room-code-row" className="min-w-0 space-y-2">
-                    <div id="game-matchmaking-room-code-label-row" className="flex items-center gap-1">
-                        <span id="game-matchmaking-room-code-label" className={labelClass}>{t("matchmaking.roomCode")}</span>
-                        {fieldHelp("game-matchmaking-room-code", t("matchmaking.roomCode"), "room_code")}
-                    </div>
-                    <div id="game-matchmaking-room-code-control" className="flex min-h-9 items-center gap-2">
-                        <Checkbox id="game-matchmaking-room-code" checked={selectedMode.allow_room_code ?? true}
-                            disabled={creating || saving || deleting || !!editing}
-                            onCheckedChange={checked => void persist(selectedMode, "allow_room_code", checked === true)}/>
-                        <label id="game-matchmaking-room-code-text" htmlFor="game-matchmaking-room-code" className="cursor-pointer text-sm font-semibold">
-                            {t("matchmaking.allowRoomCode")}
-                        </label>
-                    </div>
-                </div>}
+                {/* Checkbox settings share their own row below the value fields, in both styles. */}
+                <div id="game-matchmaking-options" className="col-span-full grid items-start gap-4 border-t pt-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <GameMatchmakingCheckboxRow id="game-matchmaking-leave-party" label={t("matchmaking.leaveParty")}
+                        option={t("matchmaking.leavePartyOption")} checked={selectedMode.leave_match_leaves_party ?? false}
+                        help={fieldHelp("game-matchmaking-leave-party", t("matchmaking.leaveParty"), "leave_party")}
+                        disabled={creating || saving || deleting || !!editing}
+                        onChange={checked => void persist(selectedMode, "leave_match_leaves_party", checked)}/>
+                    <GameMatchmakingCheckboxRow id="game-matchmaking-join-in-progress" label={t("matchmaking.joinInProgress")}
+                        option={t("matchmaking.joinInProgressOption")} checked={selectedMode.allow_join_in_progress ?? false}
+                        help={fieldHelp("game-matchmaking-join-in-progress", t("matchmaking.joinInProgress"), "join_in_progress")}
+                        disabled={creating || saving || deleting || !!editing}
+                        onChange={checked => void persist(selectedMode, "allow_join_in_progress", checked)}/>
+                    {/* Room codes only exist for rooms. */}
+                    {selectedMode.matching_style === "room" && <GameMatchmakingCheckboxRow id="game-matchmaking-room-code"
+                        label={t("matchmaking.roomCode")} option={t("matchmaking.allowRoomCode")} checked={selectedMode.allow_room_code ?? true}
+                        help={fieldHelp("game-matchmaking-room-code", t("matchmaking.roomCode"), "room_code")}
+                        disabled={creating || saving || deleting || !!editing}
+                        onChange={checked => void persist(selectedMode, "allow_room_code", checked)}/>}
+                </div>
             </div>
             <AlertDialog open={!!pendingStyle} onOpenChange={open => { if (!open) setPendingStyle(null); }}>
                 <AlertDialogContent id="game-matchmaking-style-dialog">
