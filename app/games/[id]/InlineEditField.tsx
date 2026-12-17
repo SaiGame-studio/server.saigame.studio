@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 type Props = {
     id: string;
     label: string;
+    /** Optional control shown right of the label, such as a help button. */
+    labelAddon?: ReactNode;
     /** The value shown as plain text when not editing. */
     display: ReactNode;
     disabled?: boolean;
@@ -22,7 +24,7 @@ type Props = {
 };
 
 /** A labelled value shown as text, with a Pencil that swaps it for an editor with Save / Cancel. */
-export function InlineEditField({ id, label, display, disabled, onEdit, editor, onSave, onCancel }: Props) {
+export function InlineEditField({ id, label, labelAddon, display, disabled, onEdit, editor, onSave, onCancel }: Props) {
     const { t } = useTranslation();
     const [editing, setEditing] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -51,7 +53,11 @@ export function InlineEditField({ id, label, display, disabled, onEdit, editor, 
 
     return (
         <div id={`${id}-field`} className="inline-edit-field group space-y-2">
-            <Label id={`${id}-label`} className="inline-edit-field-label">{label}</Label>
+            {labelAddon
+                ? <div id={`${id}-label-row`} className="flex items-center gap-1">
+                    <Label id={`${id}-label`} className="inline-edit-field-label">{label}</Label>{labelAddon}
+                </div>
+                : <Label id={`${id}-label`} className="inline-edit-field-label">{label}</Label>}
             {editing ? (
                 <div id={`${id}-editor`} className="inline-edit-field-editor flex items-start gap-1"
                     onKeyDown={event => {

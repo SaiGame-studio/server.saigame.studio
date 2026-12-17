@@ -1,13 +1,11 @@
 New games start empty. Click **Create 2-player mode** to save a mode and copy its key. The default search limit is 60 seconds. Region and build group both use `default`.
 
-Create a two-player mode with no teams, alternating turns, public search and private invites.
+Use the pencil on Saved Mode to change players (2–16), team setup, teams per match or game rules. Choose no teams, co-op (everyone on one team) or versus (equal teams). Existing searches and matches keep their settings.
 
-Use the pencil on Saved Mode to change team setup or rules separately. Choose no teams, co-op (one team of two) or versus (two teams of one). Existing searches and matches keep their settings.
-
-Turn-based play alternates seats A and B. Client-defined play lets either player act repeatedly. A modified client can bypass game rules, so avoid competitive rewards. External modes require a room service.
+Game rules is only a label that tells players how the mode is meant to be played. The server never checks gameplay: it connects players, keeps the player list and stores each match's actions in the order received. Your game decides whose turn it is and which moves are legal. External modes require a room service.
 
 ## Unity SDK
 
-Use the same key for both players. Read `seat` for identity and `IsMyTurn` for alternating turns. A team may be shared or absent.
+Use the same key for every player. Read `seat` for identity; a team may be shared or absent. Send actions with `SubmitAction` and apply the polled pages from `OnMatchActions` in `seq` order.
 
-`StartSync()` / `QuickPlay` / `CreateParty` / `SetReady` / `OnTurns` / `SubmitTurn`
+`StartSync()` / `QuickPlay` / `CreateParty` / `SetReady` / `OnMatchActions` / `SubmitAction`

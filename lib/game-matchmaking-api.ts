@@ -5,7 +5,7 @@ export type RoomSettingKey = (typeof ROOM_SETTING_KEYS)[number];
 
 export interface MatchmakingModeSettings {
     game_rule: "external" | "turn_based" | "client_defined";
-    client_transport: "http";
+    client_transport: "http" | "external";
     enabled: boolean;
     private_enabled: boolean;
     public_enabled: boolean;
