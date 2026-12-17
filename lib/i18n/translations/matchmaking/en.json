@@ -25,8 +25,8 @@
   "advanced": "Advanced settings",
   "maxWait": "Max queue time",
   "unlimited": "Unlimited",
-  "regions": "Gameplay regions (comma separated)",
-  "buildGroups": "Build groups (comma separated)",
+  "regions": "Gameplay regions",
+  "buildGroups": "Build groups",
   "playerRoomSettings": "Room creators may change settings",
   "playerOverridable": "Settings room creators may change",
   "setting_max_players": "Most players",
@@ -273,5 +273,24 @@
     "roomFullWhy": "A room holds at most Max Players ({players}).",
     "roomCodeOnWhy": "Allow room code is on, so every new room gets an invite code.",
     "roomCodeOffWhy": "Allow room code is off, so no code is given and codes are refused."
+  },
+  "poolValuesInvalid": "Enter 1 to {max} different values separated by commas. Each value uses only lowercase letters, digits, _ . or - (up to 32 characters).",
+  "regionHelp": {
+    "note": "The gameplay regions players may search in. Separate values with commas, for example: default, eu, asia.",
+    "pickTitle": "The game picks one",
+    "pick": "The game sends one of these regions with every search (Queue in Pool). The server does not detect where a player is. A region that is not in this list is refused with POOL_NOT_ALLOWED.",
+    "matchTitle": "Who meets whom",
+    "match": "Only players who searched with the same region and the same build group are matched together. Every extra region splits players into smaller queues, so waits get longer.",
+    "realtimeTitle": "Nearby players",
+    "realtime": "Your game can choose the region closest to the player, so players who meet are near each other. Matchmaking itself only uses the region to keep the queues apart."
+  },
+  "buildGroupHelp": {
+    "note": "The build groups players may search in: versions of your game that can play together. Separate values with commas, for example: default, v2.",
+    "pickTitle": "The game picks one",
+    "pick": "The game sends one of these groups with every search (Queue in Pool), usually fixed in each build. A group that is not in this list is refused with POOL_NOT_ALLOWED.",
+    "matchTitle": "Who meets whom",
+    "match": "Players only meet others in the same build group and region, so builds that cannot play together never share a match.",
+    "releaseTitle": "Shipping a new build",
+    "release": "When a new build cannot play with the old one, add a new group (for example v2) and make the new build send it. Remove the old group once old builds are gone: searches from builds that still send it are then refused."
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CircleHelp, LockKeyhole, TriangleAlert } from "lucide-react";
 import { InlineEditField } from "./InlineEditField";
 import { GameMatchmakingScenarios } from "./GameMatchmakingScenarios";
+import { GameMatchmakingPoolValues, type PoolValueField } from "./GameMatchmakingPoolValues";
 import { CopyButton } from "@/components/CopyButton";
 import { ApiError } from "@/lib/api-client";
 import { Switch } from "@/components/ui/switch";
@@ -237,7 +238,8 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         return persist(mode, field, next);
     }
 
-    async function persist(mode: MatchmakingMode, field: Field | Toggle | "matching_style" | "allow_room_code", next: boolean | number | string) {
+    async function persist(mode: MatchmakingMode, field: Field | Toggle | PoolValueField | "matching_style" | "allow_room_code",
+        next: boolean | number | string | string[]) {
         if (saving || creating) return false;
         setError(null);
         setSaving(true);
@@ -331,6 +333,14 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         team_size: {
             note: "matchmaking.teamPartyHelp.note",
             items: ["party", "team", "size"].map(key => [key, `matchmaking.teamPartyHelp.${key}Title`, `matchmaking.teamPartyHelp.${key}`]),
+        },
+        regions: {
+            note: "matchmaking.regionHelp.note",
+            items: ["pick", "match", "realtime"].map(key => [key, `matchmaking.regionHelp.${key}Title`, `matchmaking.regionHelp.${key}`]),
+        },
+        build_groups: {
+            note: "matchmaking.buildGroupHelp.note",
+            items: ["pick", "match", "release"].map(key => [key, `matchmaking.buildGroupHelp.${key}Title`, `matchmaking.buildGroupHelp.${key}`]),
         },
         game_rule: {
             note: "matchmaking.ruleScope",
@@ -579,6 +589,10 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                 {summaryFields.map(({ field, label }) => field === "reconnect_grace_seconds" && selectedMode.client_transport === "http"
                     ? [renderDisconnectAfter(), renderField(selectedMode, field, t(`matchmaking.${label}`))]
                     : renderField(selectedMode, field, t(`matchmaking.${label}`)))}
+                {/* Only the pool queue matches by region and build group; rooms are joined directly. */}
+                {selectedMode.matching_style !== "room" && <GameMatchmakingPoolValues mode={selectedMode}
+                    disabled={creating || saving || deleting || !!editing}
+                    save={(field, values) => persist(selectedMode, field, values)} help={(id, label, field) => fieldHelp(id, label, field)}/>}
                 {/* Room codes only exist for rooms; the option is the last setting of a room-style mode. */}
                 {selectedMode.matching_style === "room" && <div id="game-matchmaking-room-code-row" className="min-w-0 space-y-2">
                     <div id="game-matchmaking-room-code-label-row" className="flex items-center gap-1">

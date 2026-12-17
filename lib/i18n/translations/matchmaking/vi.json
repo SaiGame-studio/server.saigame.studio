@@ -25,8 +25,8 @@
   "advanced": "Cài đặt nâng cao",
   "maxWait": "Thời gian chờ tối đa",
   "unlimited": "Không giới hạn",
-  "regions": "Khu vực chơi (cách nhau bằng dấu phẩy)",
-  "buildGroups": "Nhóm phiên bản (cách nhau bằng dấu phẩy)",
+  "regions": "Khu vực chơi",
+  "buildGroups": "Nhóm phiên bản",
   "playerRoomSettings": "Người tạo phòng được đổi thiết lập",
   "playerOverridable": "Thiết lập người tạo phòng được đổi",
   "setting_max_players": "Số người nhiều nhất",
@@ -273,5 +273,24 @@
     "roomFullWhy": "Room chứa tối đa Số người chơi tối đa ({players}).",
     "roomCodeOnWhy": "Cho phép mã room đang bật, nên mỗi room mới đều có mã mời.",
     "roomCodeOffWhy": "Cho phép mã room đang tắt, nên không có mã và mọi mã đều bị từ chối."
+  },
+  "poolValuesInvalid": "Nhập từ 1 đến {max} giá trị khác nhau, cách nhau bằng dấu phẩy. Mỗi giá trị chỉ gồm chữ thường, chữ số, _ . hoặc - (tối đa 32 ký tự).",
+  "regionHelp": {
+    "note": "Các khu vực chơi mà người chơi được phép tìm trận. Các giá trị cách nhau bằng dấu phẩy, ví dụ: default, eu, asia.",
+    "pickTitle": "Game chọn một khu vực",
+    "pick": "Mỗi lần tìm trận (Queue in Pool), game gửi kèm một khu vực trong danh sách này. Server không tự biết người chơi ở đâu. Khu vực không có trong danh sách sẽ bị từ chối với POOL_NOT_ALLOWED.",
+    "matchTitle": "Ai gặp ai",
+    "match": "Chỉ những người tìm trận cùng khu vực và cùng nhóm phiên bản mới được ghép với nhau. Mỗi khu vực thêm vào sẽ chia người chơi thành các hàng chờ nhỏ hơn, nên thời gian chờ lâu hơn.",
+    "realtimeTitle": "Người chơi ở gần nhau",
+    "realtime": "Game có thể chọn khu vực gần người chơi nhất, để những người gặp nhau ở gần nhau. Bản thân matchmaking chỉ dùng khu vực để tách các hàng chờ."
+  },
+  "buildGroupHelp": {
+    "note": "Các nhóm phiên bản mà người chơi được phép tìm trận: những phiên bản game chơi được với nhau. Các giá trị cách nhau bằng dấu phẩy, ví dụ: default, v2.",
+    "pickTitle": "Game chọn một nhóm",
+    "pick": "Mỗi lần tìm trận (Queue in Pool), game gửi kèm một nhóm trong danh sách này, thường cố định trong từng bản build. Nhóm không có trong danh sách sẽ bị từ chối với POOL_NOT_ALLOWED.",
+    "matchTitle": "Ai gặp ai",
+    "match": "Người chơi chỉ gặp những người cùng nhóm phiên bản và cùng khu vực, nên các bản build không chơi được với nhau sẽ không bao giờ vào chung trận.",
+    "releaseTitle": "Phát hành bản build mới",
+    "release": "Khi bản build mới không chơi được với bản cũ, hãy thêm một nhóm mới (ví dụ v2) và cho bản build mới gửi nhóm đó. Xóa nhóm cũ khi không còn bản build cũ: lúc đó các lượt tìm trận từ bản build vẫn gửi nhóm cũ sẽ bị từ chối."
   }
 }
