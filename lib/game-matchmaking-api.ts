@@ -4,8 +4,13 @@ export const ROOM_SETTING_KEYS = ["max_players", "allow_short_handed", "min_play
 export type RoomSettingKey = (typeof ROOM_SETTING_KEYS)[number];
 
 export interface MatchmakingModeSettings {
-    game_rule: "external" | "turn_based" | "client_defined";
-    client_transport: "http" | "external";
+    game_rule: "turn_based" | "client_defined";
+    client_transport: "http";
+    match_controller: "system" | "lua_script";
+    /** Display name; editable at any time. */
+    mode_name: string;
+    /** Pool searches are paired by the server; rooms are created and joined by players. */
+    matching_style: "pool" | "room";
     enabled: boolean;
     private_enabled: boolean;
     public_enabled: boolean;
@@ -55,6 +60,7 @@ export function deleteMatchmakingMode(gameId: string, modeKey: string): Promise<
 }
 
 /** Reuse the nonce if the result of a create request is unknown. */
-export function createTwoPlayerMode(gameId: string, nonce: string): Promise<MatchmakingMode> {
-    return api.post(`${endpoint(gameId)}?include_metadata=true`, { preset: "two_player", nonce }, { suppressToast: true });
+/** Creates a 2-player mode. The server slugs mode_key from the name (adding _2, _3, ... when taken). */
+export function createTwoPlayerMode(gameId: string, nonce: string, name: string): Promise<MatchmakingMode> {
+    return api.post(`${endpoint(gameId)}?include_metadata=true`, { preset: "two_player", nonce, name }, { suppressToast: true });
 }
