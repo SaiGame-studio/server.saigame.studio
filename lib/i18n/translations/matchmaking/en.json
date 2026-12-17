@@ -6,6 +6,7 @@
   "title": "Matchmaking",
   "modes": "Modes",
   "modeKey": "Mode key",
+  "copyModeKey": "Copy mode key",
   "version": "Rules version {version}",
   "empty": "No modes yet.",
   "enabled": "Mode enabled",
@@ -85,6 +86,16 @@
   "coop": "Co-op · 1 team of {coopSize}",
   "versus": "Versus · {versusTeams} teams of {versusSize}",
   "derived": "From setup",
+  "teamVsParty": "Team vs party",
+  "teamPartyHelp": {
+    "note": "A party is the group a player is in before the match. A team is the side a player plays on inside the match. The party never decides the team.",
+    "partyTitle": "Party",
+    "party": "Pooling: every party has exactly one player, created by Find match. Nobody else can join it.\nRoom: the party is the room. Others join from the room list, or with the room code when Allow room code is on, up to Max Players.",
+    "teamTitle": "Team",
+    "team": "The server deals out teams when the match is created. Each player gets a seat (A, B, C…) in order. No teams: no team. Co-op: everyone on team A. Versus: seats are dealt in turn, so with 2 teams A, C, E… are on team A and B, D, F… on team B. Players from the same party or room can end up on different teams.",
+    "sizeTitle": "Players per team",
+    "size": "Max Players divided by Teams per match: the size of each team when every seat is filled. A match can start with fewer players once Ready players to start is reached; the teams are then smaller and empty seats are not filled later."
+  },
   "teamHelpOpen": "About {label}",
   "teamHelp": {
     "neutralTitle": "No teams",

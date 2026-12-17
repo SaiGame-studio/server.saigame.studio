@@ -6,6 +6,7 @@
   "title": "Ghép trận",
   "modes": "Chế độ",
   "modeKey": "Mã chế độ",
+  "copyModeKey": "Sao chép mode key",
   "version": "Phiên bản luật {version}",
   "empty": "Chưa có chế độ nào.",
   "enabled": "Bật chế độ",
@@ -85,6 +86,16 @@
   "coop": "Hợp tác · 1 đội {coopSize} người",
   "versus": "Đối kháng · {versusTeams} đội, mỗi đội {versusSize} người",
   "derived": "Theo cách chia đội",
+  "teamVsParty": "Đội và party khác nhau thế nào",
+  "teamPartyHelp": {
+    "note": "Party là nhóm của người chơi trước khi vào trận. Đội là phe người chơi thuộc về trong trận. Party không quyết định đội.",
+    "partyTitle": "Party",
+    "party": "Pooling: mỗi party có đúng một người chơi, được tạo khi Tìm trận. Không ai khác vào được.\nRoom: party chính là room. Người khác vào từ danh sách room, hoặc bằng mã room khi bật Cho phép mã room, tối đa bằng Số người chơi tối đa.",
+    "teamTitle": "Đội",
+    "team": "Máy chủ chia đội khi tạo trận. Mỗi người chơi nhận một ghế (A, B, C…) theo thứ tự. Không chia đội: không có đội. Hợp tác: tất cả cùng đội A. Đối kháng: ghế được chia lần lượt, nên với 2 đội thì A, C, E… thuộc đội A và B, D, F… thuộc đội B. Người cùng party hoặc cùng room vẫn có thể bị chia vào các đội khác nhau.",
+    "sizeTitle": "Số người mỗi đội",
+    "size": "Số người chơi tối đa chia cho Số đội mỗi trận: số người của mỗi đội khi mọi ghế đều có người. Trận có thể bắt đầu với ít người hơn khi đạt Số người sẵn sàng để bắt đầu; khi đó các đội ít người hơn và ghế trống không được lấp thêm sau đó."
+  },
   "teamHelpOpen": "Giải thích {label}",
   "teamHelp": {
     "neutralTitle": "Không chia đội",

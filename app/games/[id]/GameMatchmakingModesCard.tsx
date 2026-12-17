@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CircleHelp, LockKeyhole, TriangleAlert } from "lucide-react";
 import { InlineEditField } from "./InlineEditField";
+import { CopyButton } from "@/components/CopyButton";
 import { ApiError } from "@/lib/api-client";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -306,6 +307,10 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             note: "matchmaking.startHelp.note",
             items: ["private", "public", "match"].map(key => [key, `matchmaking.startHelp.${key}Title`, `matchmaking.startHelp.${key}`]),
         },
+        team_size: {
+            note: "matchmaking.teamPartyHelp.note",
+            items: ["party", "team", "size"].map(key => [key, `matchmaking.teamPartyHelp.${key}Title`, `matchmaking.teamPartyHelp.${key}`]),
+        },
         game_rule: {
             note: "matchmaking.ruleScope",
             items: [["turn_based", "matchmaking.turns", "matchmaking.turnHelp"],
@@ -313,16 +318,17 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         },
     } as const;
 
-    function fieldHelp(id: string, label: string, topic: keyof typeof helpTopics) {
+    // The trigger defaults to a help icon; a text trigger opens the same panel from elsewhere.
+    function fieldHelp(id: string, label: string, topic: keyof typeof helpTopics, trigger?: ReactNode) {
         const help = helpTopics[topic];
         const { note, items } = help;
         const warning = "warning" in help ? help.warning : null;
         return <Sheet>
             <SheetTrigger asChild>
-                <Button id={`${id}-help`} type="button" size="icon" variant="ghost" className="h-6 w-6 shrink-0"
+                {trigger ?? <Button id={`${id}-help`} type="button" size="icon" variant="ghost" className="h-6 w-6 shrink-0"
                     aria-label={t("matchmaking.teamHelpOpen", { label })}>
                     <CircleHelp id={`${id}-help-icon`} className="h-4 w-4" aria-hidden="true"/>
-                </Button>
+                </Button>}
             </SheetTrigger>
             <SheetContent id={`${id}-help-panel`} side="right" className="w-full space-y-5 overflow-y-auto text-sm sm:max-w-md">
                 <SheetHeader>
@@ -399,10 +405,10 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             (typeof value === "number" && field !== "player_count" && field !== "reconnect_grace_seconds" && field !== "max_wait_seconds" && !teamChoice && (!range || range[0] >= range[1]));
         if (fixed) {
             return <div id={`${id}-row`} key={field} className="min-w-0 space-y-2">
-                {field === "rules_version"
+                {field === "rules_version" || field === "team_size"
                     ? <div id={`${id}-label-row`} className="flex items-center gap-1">
                         <div id={`${id}-label`} className={labelClass}>{label}</div>
-                        {fieldHelp(id, label, field)}
+                        {fieldHelp(id, field === "team_size" ? t("matchmaking.teamVsParty") : label, field)}
                     </div>
                     : <div id={`${id}-label`} className={labelClass}>{label}</div>}
                 <div id={id} className={readOnlyValueClass}>{display}{lock(id)}</div>
@@ -514,7 +520,9 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                     <div id="game-matchmaking-mode-key-row" className="min-w-0 space-y-2">
                         <div id="game-matchmaking-mode-key-label" className={labelClass}>{t("matchmaking.modeKey")}</div>
                         <div id="game-matchmaking-mode-key" className={readOnlyValueClass}>
-                            <span className="select-all break-all font-mono">{selectedMode.mode_key}</span>{lock("game-matchmaking-mode-key")}
+                            <span className="select-all break-all font-mono">{selectedMode.mode_key}</span>
+                            <CopyButton id="game-matchmaking-mode-key-copy" className="ml-0" text={selectedMode.mode_key} label={t("matchmaking.copyModeKey")}/>
+                            {lock("game-matchmaking-mode-key")}
                         </div>
                     </div>
                     {renderField(selectedMode, "rules_version", t("matchmaking.rulesVersion"))}
@@ -585,7 +593,11 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-            <div id="game-matchmaking-actions" className="mt-5 flex justify-end border-t pt-4">
+            <div id="game-matchmaking-actions" className="mt-5 flex items-center justify-between gap-4 border-t pt-4">
+                {fieldHelp("game-matchmaking-team-vs-party", t("matchmaking.teamVsParty"), "team_size",
+                    <button id="game-matchmaking-team-vs-party-trigger" type="button" className="text-sm font-medium text-blue-400 hover:underline">
+                        {t("matchmaking.teamVsParty")}
+                    </button>)}
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <Button id="game-matchmaking-delete" type="button" size="sm" variant="destructive" disabled={creating || saving || deleting || !!editing}>
