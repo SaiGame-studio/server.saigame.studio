@@ -7,6 +7,8 @@ export interface MatchmakingModeSettings {
     game_rule: "turn_based" | "client_defined";
     client_transport: "http";
     match_controller: "system" | "lua_script";
+    /** Room style only: players may also join a room with its invite code. Pooling never uses codes. */
+    allow_room_code: boolean;
     /** Display name; editable at any time. */
     mode_name: string;
     /** Pool searches are paired by the server; rooms are created and joined by players. */

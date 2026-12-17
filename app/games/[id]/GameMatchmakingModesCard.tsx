@@ -5,6 +5,7 @@ import { CircleHelp, LockKeyhole, TriangleAlert } from "lucide-react";
 import { InlineEditField } from "./InlineEditField";
 import { ApiError } from "@/lib/api-client";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -33,16 +34,19 @@ const summaryFields = [
     { field: "match_controller", label: "matchController" },
     { field: "client_transport", label: "transport" },
     { field: "reconnect_grace_seconds", label: "reconnectGrace" },
-    { field: "is_current", label: "current" },
     { field: "max_wait_seconds", label: "maxWait" },
 ] as const;
 
-type Field = (typeof summaryFields)[number]["field"] | "mode_name";
+type Field = (typeof summaryFields)[number]["field"] | "mode_name" | "rules_version";
 
 // Labels are small, muted and uppercase; values are larger and bold so the two never look alike.
-const labelClass = "text-xs font-medium uppercase tracking-wide text-muted-foreground";
+// Every label row is 24 px tall, the size of a help button, so labels line up at the top.
+const labelClass = "flex h-6 items-center text-xs font-medium uppercase tracking-wide text-muted-foreground";
+// Values that cannot be edited are shown in grey instead of with a lock badge.
+const readOnlyValueClass = "flex min-h-9 flex-wrap items-center gap-2 text-sm font-semibold tabular-nums text-muted-foreground";
 // Applies the same styles to the label and value rendered inside InlineEditField.
-const inlineLabelStyle = "[&_.inline-edit-field-label]:text-xs [&_.inline-edit-field-label]:font-medium " +
+const inlineLabelStyle = "[&_.inline-edit-field-label]:flex [&_.inline-edit-field-label]:h-6 [&_.inline-edit-field-label]:items-center " +
+    "[&_.inline-edit-field-label]:text-xs [&_.inline-edit-field-label]:font-medium " +
     "[&_.inline-edit-field-label]:uppercase [&_.inline-edit-field-label]:tracking-wide " +
     "[&_.inline-edit-field-label]:text-muted-foreground [&_.inline-edit-field-value]:font-semibold";
 
@@ -191,7 +195,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
     }
 
     async function saveField(mode: MatchmakingMode, field: Field) {
-        if (saving || field !== editing || field === "is_current") return false;
+        if (saving || field !== editing || field === "rules_version") return false;
         if (field === "client_transport" && draft !== "http") return false;
         const previous = mode[field];
         if (field === "mode_name") {
@@ -220,7 +224,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         return persist(mode, field, next);
     }
 
-    async function persist(mode: MatchmakingMode, field: Field | Toggle | "matching_style", next: boolean | number | string) {
+    async function persist(mode: MatchmakingMode, field: Field | Toggle | "matching_style" | "allow_room_code", next: boolean | number | string) {
         if (saving || creating) return false;
         setError(null);
         setSaving(true);
@@ -260,12 +264,6 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         }
     }
 
-    function lock(id: string, reason: string) {
-        return <span id={`${id}-lock`} className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-            <LockKeyhole id={`${id}-lock-icon`} className="h-3 w-3" aria-hidden="true"/>{t(`matchmaking.${reason}`)}
-        </span>;
-    }
-
     // Each help entry is [option key, title translation key, body translation key].
     const helpTopics = {
         matching_style: {
@@ -291,6 +289,14 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         reconnect_grace_seconds: {
             note: "matchmaking.reconnectHelp.note",
             items: ["lost", "window", "out"].map(key => [key, `matchmaking.reconnectHelp.${key}Title`, `matchmaking.reconnectHelp.${key}`]),
+        },
+        rules_version: {
+            note: "matchmaking.versionHelp.note",
+            items: ["save", "running", "readonly"].map(key => [key, `matchmaking.versionHelp.${key}Title`, `matchmaking.versionHelp.${key}`]),
+        },
+        room_code: {
+            note: "matchmaking.roomCodeHelp.note",
+            items: ["on", "off", "pool"].map(key => [key, `matchmaking.roomCodeHelp.${key}Title`, `matchmaking.roomCodeHelp.${key}`]),
         },
         max_wait_seconds: {
             note: "matchmaking.waitHelp.note",
@@ -345,6 +351,14 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         return seconds === 0 ? t("matchmaking.unlimited") : t("matchmaking.minutesValue", { minutes: seconds / 60 });
     }
 
+    // A lock icon marks a value that cannot be edited; screen readers hear "Read-only".
+    function lock(id: string) {
+        return <span id={`${id}-lock`} className="inline-flex items-center">
+            <LockKeyhole id={`${id}-lock-icon`} className="h-3.5 w-3.5" aria-hidden="true"/>
+            <span className="sr-only">{t("matchmaking.readOnly")}</span>
+        </span>;
+    }
+
     function renderDisconnectAfter() {
         const id = "game-matchmaking-summary-disconnect-after";
         return <div id={`${id}-row`} key="disconnect_after" className="min-w-0 space-y-2">
@@ -352,9 +366,9 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                 <div id={`${id}-label`} className={labelClass}>{t("matchmaking.disconnectAfter")}</div>
                 {fieldHelp(id, t("matchmaking.disconnectAfter"), "disconnect_after")}
             </div>
-            <div id={id} className="flex min-h-9 flex-wrap items-center gap-2 text-sm font-semibold tabular-nums">
+            <div id={id} className={readOnlyValueClass}>
                 {t("matchmaking.secondsValue", { seconds: disconnectAfterSeconds })}
-                {lock(id, "readOnly")}
+                {lock(id)}
             </div>
         </div>;
     }
@@ -376,22 +390,22 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             : field === "reconnect_grace_seconds" ? t("matchmaking.minutesValue", { minutes: (value as number) / 60 })
             : field === "max_wait_seconds" ? searchLimitLabel(value as number)
             : field === "client_transport" ? t("matchmaking.transportHttp")
+            : field === "rules_version" ? `v${value}`
             : field === "match_controller" ? t(value === "lua_script" ? "matchmaking.controllerLua" : "matchmaking.controllerSystem")
             : mode.team_setup === "neutral" && (field === "team_count" || field === "team_size") ? "—"
             : typeof value === "boolean" ? t(value ? "matchmaking.on" : "matchmaking.off") : value;
         const range = numberRange(mode, field);
-        const fixed = field === "is_current" ||
+        const fixed = field === "rules_version" ||
             (typeof value === "number" && field !== "player_count" && field !== "reconnect_grace_seconds" && field !== "max_wait_seconds" && !teamChoice && (!range || range[0] >= range[1]));
         if (fixed) {
-            const reason = field === "team_count" || field === "team_size"
-                ? (mode.client_transport !== "http" ? "fixed" : "derived")
-                : field === "is_current" ? "system" : "fixed";
             return <div id={`${id}-row`} key={field} className="min-w-0 space-y-2">
-                <div id={`${id}-label`} className={labelClass}>{label}</div>
-                <div id={id} className="flex min-h-9 flex-wrap items-center gap-2 text-sm font-semibold tabular-nums">
-                    {display}
-                    {lock(id, reason)}
-                </div>
+                {field === "rules_version"
+                    ? <div id={`${id}-label-row`} className="flex items-center gap-1">
+                        <div id={`${id}-label`} className={labelClass}>{label}</div>
+                        {fieldHelp(id, label, field)}
+                    </div>
+                    : <div id={`${id}-label`} className={labelClass}>{label}</div>}
+                <div id={id} className={readOnlyValueClass}>{display}{lock(id)}</div>
             </div>;
         }
         const active = editing === field;
@@ -492,29 +506,39 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             </DialogContent>
         </Dialog>
         {selectedMode && <section id="game-matchmaking-format" className={`rounded-lg border bg-muted/30 p-4 ${inlineLabelStyle}`}
-            aria-labelledby="game-matchmaking-format-title">
-            <h3 id="game-matchmaking-format-title" className="font-medium">{t("matchmaking.savedSummary")}</h3>
+            aria-label={selectedMode.mode_name || selectedMode.mode_key}>
             {!editing && fieldError && <p id="game-matchmaking-access-error" role="alert" className="mt-2 text-sm text-destructive">{fieldError}</p>}
-            <div id="game-matchmaking-format-values" className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-5">
-                <div id="game-matchmaking-mode-identity" className="col-span-full grid gap-4 border-b pb-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div id="game-matchmaking-format-values" className="grid grid-cols-2 items-start gap-x-4 gap-y-4 lg:grid-cols-5">
+                <div id="game-matchmaking-mode-identity" className="col-span-full grid items-start gap-4 border-b pb-3 sm:grid-cols-2 lg:grid-cols-5">
                     {renderField(selectedMode, "mode_name", t("matchmaking.modeName"))}
                     <div id="game-matchmaking-mode-key-row" className="min-w-0 space-y-2">
-                        <div id="game-matchmaking-mode-key-label" className={`flex items-center gap-2 ${labelClass}`}>
-                            {t("matchmaking.modeKey")}{lock("game-matchmaking-mode-key", "fixed")}
+                        <div id="game-matchmaking-mode-key-label" className={labelClass}>{t("matchmaking.modeKey")}</div>
+                        <div id="game-matchmaking-mode-key" className={readOnlyValueClass}>
+                            <span className="select-all break-all font-mono">{selectedMode.mode_key}</span>{lock("game-matchmaking-mode-key")}
                         </div>
-                        <div id="game-matchmaking-mode-key" className="flex min-h-9 items-center select-all break-all font-mono text-sm font-semibold">{selectedMode.mode_key}</div>
                     </div>
+                    {renderField(selectedMode, "rules_version", t("matchmaking.rulesVersion"))}
+                    {switches.map(({ field, label }) => {
+                        const id = `game-matchmaking-summary-${field}`;
+                        return <div id={`${id}-row`} key={field} className="min-w-0 space-y-2">
+                            <label htmlFor={id} className={`cursor-pointer ${labelClass}`}>{t(`matchmaking.${label}`)}</label>
+                            <div className="flex min-h-9 items-center">
+                                <Switch id={id} checked={selectedMode[field]} disabled={creating || saving || !!editing}
+                                    onCheckedChange={checked => void persist(selectedMode, field, checked)}/>
+                            </div>
+                        </div>;
+                    })}
                     <div id="game-matchmaking-style-row" className="min-w-0 space-y-2">
                         <div id="game-matchmaking-style-label-row" className="flex items-center gap-1">
                             <span id="game-matchmaking-style-label" className={labelClass}>{t("matchmaking.matchingStyle")}</span>
                             {fieldHelp("game-matchmaking-style", t("matchmaking.matchingStyle"), "matching_style")}
                         </div>
                         <div id="game-matchmaking-style" role="radiogroup" aria-labelledby="game-matchmaking-style-label"
-                            className="inline-flex rounded-md border border-input p-0.5">
+                            className="inline-flex h-8 items-center rounded-md border border-input p-0.5">
                             {matchingStyles.map(([style, key]) => {
                                 const active = (selectedMode.matching_style ?? "pool") === style;
                                 return <Button id={`game-matchmaking-style-${style}`} key={style} type="button" size="sm" role="radio"
-                                    aria-checked={active} variant={active ? "default" : "ghost"} className="h-8 px-3"
+                                    aria-checked={active} variant={active ? "default" : "ghost"} className="h-6 rounded-sm px-2.5 text-xs"
                                     disabled={creating || saving || deleting || !!editing}
                                     onClick={() => { if (!active) setPendingStyle([style, key]); }}>
                                     {t(`matchmaking.${key}`)}
@@ -522,20 +546,25 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                             })}
                         </div>
                     </div>
-                    {switches.map(({ field, label }) => {
-                        const id = `game-matchmaking-summary-${field}`;
-                        return <div id={`${id}-row`} key={field} className="min-w-0 space-y-2">
-                            <label htmlFor={id} className={`block cursor-pointer ${labelClass}`}>{t(`matchmaking.${label}`)}</label>
-                            <div className="flex min-h-9 items-center">
-                                <Switch id={id} checked={selectedMode[field]} disabled={creating || saving || !!editing}
-                                    onCheckedChange={checked => void persist(selectedMode, field, checked)}/>
-                            </div>
-                        </div>;
-                    })}
                 </div>
                 {summaryFields.map(({ field, label }) => field === "reconnect_grace_seconds" && selectedMode.client_transport === "http"
                     ? [renderDisconnectAfter(), renderField(selectedMode, field, t(`matchmaking.${label}`))]
                     : renderField(selectedMode, field, t(`matchmaking.${label}`)))}
+                {/* Room codes only exist for rooms; the option is the last setting of a room-style mode. */}
+                {selectedMode.matching_style === "room" && <div id="game-matchmaking-room-code-row" className="min-w-0 space-y-2">
+                    <div id="game-matchmaking-room-code-label-row" className="flex items-center gap-1">
+                        <span id="game-matchmaking-room-code-label" className={labelClass}>{t("matchmaking.roomCode")}</span>
+                        {fieldHelp("game-matchmaking-room-code", t("matchmaking.roomCode"), "room_code")}
+                    </div>
+                    <div id="game-matchmaking-room-code-control" className="flex min-h-9 items-center gap-2">
+                        <Checkbox id="game-matchmaking-room-code" checked={selectedMode.allow_room_code ?? true}
+                            disabled={creating || saving || deleting || !!editing}
+                            onCheckedChange={checked => void persist(selectedMode, "allow_room_code", checked === true)}/>
+                        <label id="game-matchmaking-room-code-text" htmlFor="game-matchmaking-room-code" className="cursor-pointer text-sm font-semibold">
+                            {t("matchmaking.allowRoomCode")}
+                        </label>
+                    </div>
+                </div>}
             </div>
             <AlertDialog open={!!pendingStyle} onOpenChange={open => { if (!open) setPendingStyle(null); }}>
                 <AlertDialogContent id="game-matchmaking-style-dialog">

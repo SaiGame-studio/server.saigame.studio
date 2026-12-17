@@ -75,7 +75,7 @@
   "studio_id": "ID studio",
   "game_id": "ID game",
   "mode_key": "Mã chế độ",
-  "current": "Phiên bản hiện tại",
+  "rulesVersion": "Phiên bản",
   "fixed": "Cố định",
   "system": "Hệ thống",
   "range": "Nhập số nguyên từ {min} đến {max}.",
@@ -127,6 +127,24 @@
   "matchController": "Trận đấu điều khiển bởi",
   "controllerSystem": "System",
   "controllerLua": "Lua Script",
+  "versionHelp": {
+    "note": "Cho biết setting của mode này đã được lưu bao nhiêu lần.",
+    "saveTitle": "Mỗi lần lưu thêm một phiên bản",
+    "save": "Lưu bất kỳ setting nào, kể cả tên, sẽ tạo phiên bản kế tiếp (v1, v2, v3, ...). Lượt tìm và room mới dùng phiên bản mới nhất.",
+    "runningTitle": "Trận đang chạy không bị ảnh hưởng",
+    "running": "Lượt tìm đang chờ và trận đang chơi giữ phiên bản lúc bắt đầu, nên thay đổi không làm hỏng chúng.",
+    "readonlyTitle": "Vì sao chỉ đọc",
+    "readonly": "Server tự cấp số này và nó chỉ tăng lên."
+  },
+  "roomCodeHelp": {
+    "note": "Mã room cho phép người chơi vào room bằng cách nhập mã, không cần tìm trong danh sách room.",
+    "onTitle": "Bật",
+    "on": "Tạo room sẽ nhận được invite code. Bạn bè có thể join bằng mã đó hoặc chọn room trong danh sách.",
+    "offTitle": "Tắt",
+    "off": "Không cấp mã. Người chơi chỉ join được từ danh sách room; join bằng mã cũ sẽ nhận lỗi ROOM_CODE_DISABLED.",
+    "poolTitle": "Pooling",
+    "pool": "Pooling không bao giờ dùng mã room. Lựa chọn vẫn được giữ, nên chuyển lại Room sẽ dùng lại lựa chọn cũ."
+  },
   "waitHelp": {
     "note": "Một lượt tìm được chờ trong pool bao lâu trước khi server hủy. Chỉ áp dụng cho Pooling.",
     "queueTitle": "Trong lúc chờ",
@@ -139,6 +157,8 @@
   "matchingStyle": "Cách tìm trận",
   "stylePool": "Pooling",
   "styleRoom": "Room",
+  "roomCode": "Mã room",
+  "allowRoomCode": "Cho phép mã room",
   "styleConfirmTitle": "Chuyển sang {style}?",
   "styleConfirm": "Các lượt tìm và room mới của {mode} sẽ dùng {style}. Server áp dụng ngay, nhưng game client phải hỗ trợ sẵn {style}.",
   "styleConfirmAction": "Chuyển",
@@ -146,7 +166,7 @@
     "note": "Quyết định cách người chơi của mode này tìm thấy nhau. Có thể đổi bất cứ lúc nào; thay đổi áp dụng cho các lượt tìm và room mới.",
     "clientWarning": "Server cho phép đổi matching style bất cứ lúc nào.\nGame client nằm ngoài tầm kiểm soát của server.\nTrước khi đổi style của một mode đang chạy, studio member phải tự đảm bảo game client hỗ trợ style mới: màn hình tìm trận cho Pooling, danh sách room và tạo room cho Room.",
     "pool": "Người chơi bấm tìm trận và chờ trong hàng đợi. Server ghép những người chờ lâu nhất ngay khi đủ số người ở Ready players to start, tối đa Max Players. Lượt tìm dừng khi hết Thời gian chờ tối đa.",
-    "room": "Một người tạo room. Người khác chọn room trong danh sách hoặc join bằng invite code. Trận bắt đầu khi mọi thành viên đã ready và room có ít nhất số người ở Ready players to start. Không có giới hạn thời gian tìm."
+    "room": "Một người tạo room. Người khác chọn room trong danh sách, hoặc join bằng mã room khi bật Cho phép mã room. Trận bắt đầu khi mọi thành viên đã ready và room có ít nhất số người ở Ready players to start. Không có giới hạn thời gian tìm."
   },
   "transportHttp": "HTTP",
   "transportPhoton": "Photon",

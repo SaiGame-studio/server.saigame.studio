@@ -75,7 +75,7 @@
   "studio_id": "Studio ID",
   "game_id": "Game ID",
   "mode_key": "Mode key",
-  "current": "Current version",
+  "rulesVersion": "Rules version",
   "fixed": "Fixed",
   "system": "System",
   "range": "Enter a whole number from {min} to {max}.",
@@ -127,6 +127,24 @@
   "matchController": "Match controlled by",
   "controllerSystem": "System",
   "controllerLua": "Lua Script",
+  "versionHelp": {
+    "note": "Counts how many times this mode's settings were saved.",
+    "saveTitle": "Each save adds a version",
+    "save": "Saving any setting, including the name, creates the next version (v1, v2, v3, ...). New searches and rooms use the latest one.",
+    "runningTitle": "Running matches are safe",
+    "running": "Searches already waiting and matches already playing keep the version they started with, so a change never breaks them.",
+    "readonlyTitle": "Why it is read-only",
+    "readonly": "The server assigns the number. It only goes up."
+  },
+  "roomCodeHelp": {
+    "note": "Room codes let a player join a room by typing its code, without finding it in the room list.",
+    "onTitle": "On",
+    "on": "Creating a room returns an invite code. Friends can join with that code or pick the room from the room list.",
+    "offTitle": "Off",
+    "off": "No code is given. Players can only join from the room list, and joining with an old code returns ROOM_CODE_DISABLED.",
+    "poolTitle": "Pooling",
+    "pool": "Pooling never uses room codes. The choice is kept, so switching back to Room restores it."
+  },
   "waitHelp": {
     "note": "How long one search may wait in the pool before the server gives up. Applies only to Pooling.",
     "queueTitle": "While queueing",
@@ -139,6 +157,8 @@
   "matchingStyle": "Matching style",
   "stylePool": "Pooling",
   "styleRoom": "Room",
+  "roomCode": "Room code",
+  "allowRoomCode": "Allow room code",
   "styleConfirmTitle": "Switch to {style}?",
   "styleConfirm": "New searches and rooms of {mode} will use {style}. The server applies it at once, but your game client must already support {style}.",
   "styleConfirmAction": "Switch",
@@ -146,7 +166,7 @@
     "note": "Decides how players of this mode find each other. You can switch at any time; the change applies to new searches and rooms.",
     "clientWarning": "The server lets you switch the matching style at any time.\nYour game client is outside the server's control.\nBefore switching a live mode, studio members must make sure the client supports the new style: a search screen for Pooling, a room list and room creation for Room.",
     "pool": "Players press Find match and wait in a queue. The server pairs the players who waited longest as soon as enough are searching (Ready players to start), up to Max Players. A search stops after the Max queue time.",
-    "room": "A player creates a room. Others pick it from the room list or join with its invite code. The match starts once every member is ready and the room has at least Ready players to start. There is no search time limit."
+    "room": "A player creates a room. Others pick it from the room list, or join with its room code when Allow room code is on. The match starts once every member is ready and the room has at least Ready players to start. There is no search time limit."
   },
   "transportHttp": "HTTP",
   "transportPhoton": "Photon",
