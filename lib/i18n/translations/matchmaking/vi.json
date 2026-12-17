@@ -90,7 +90,7 @@
   "teamPartyHelp": {
     "note": "Party là nhóm của người chơi trước khi vào trận. Đội là phe người chơi thuộc về trong trận.",
     "partyTitle": "Party",
-    "party": "Pooling: một party có từ 1 người đến Party lớn nhất. Bạn bè vào bằng mã mời của party, hoặc leader thêm bạn bằng mã người chơi riêng của bạn đó (cách này cũng cho người đã bị leader loại quay lại), miễn là bạn đó đang một mình; bấm Tìm trận một mình sẽ tạo party một người.\nRoom: party chính là room. Người khác vào từ danh sách room, hoặc bằng mã room khi bật Cho phép mã room, tối đa bằng Số người chơi tối đa.",
+    "party": "Pooling: một party có từ 1 người đến Party lớn nhất. Bạn bè vào bằng mã mời của party, hoặc leader thêm bạn bằng mã người chơi riêng của bạn đó (cách này cũng cho người đã bị leader loại quay lại), miễn là bạn đó đang một mình. Người vào hàng chờ một mình là một party một người.\nRoom: party chính là room. Người khác vào từ danh sách room, hoặc bằng mã room khi bật Cho phép mã room, tối đa bằng Số người chơi tối đa.",
     "teamTitle": "Đội",
     "team": "Máy chủ chia đội khi tạo trận. Mỗi người chơi nhận một ghế (A, B, C…) theo thứ tự. Không chia đội: không có đội. Hợp tác: tất cả cùng đội A. Đối kháng: ghế được chia lần lượt, nên với 2 đội thì A, C, E… thuộc đội A và B, D, F… thuộc đội B. Ở Pooling, mọi thành viên của một party nhận ghế trong cùng một đội và người chơi solo lấp các ghế còn trống. Ở Room, ghế được xáo ngẫu nhiên, nên người cùng room có thể bị chia vào các đội khác nhau.",
     "sizeTitle": "Số người mỗi đội",
@@ -104,16 +104,16 @@
     "coop": "Tất cả người chơi cùng một đội (đội A) và chơi cùng nhau.",
     "versusTitle": "Đối kháng",
     "versus": "Người chơi được chia thành các đội bằng nhau và đấu với nhau. Chọn số đội ở Teams per match. Ghế được chia lần lượt: với 2 đội, A, C, E… thuộc đội A và B, D, F… thuộc đội B. Mỗi đội 1 người nghĩa là ai cũng đấu với tất cả.",
-    "note": "Chia đội chỉ gắn nhãn đội cho người chơi. Server không dùng đội cho gameplay. Thay đổi áp dụng cho lượt tìm trận và phòng private mới; trận đang chơi giữ cấu hình cũ."
+    "note": "Chia đội gắn nhãn đội cho từng ghế. Server không dùng đội cho gameplay; Pooling chỉ dùng đội để giữ mỗi party trong cùng một đội. Thay đổi áp dụng cho lượt tìm trận và phòng private mới; trận đang chơi giữ cấu hình cũ."
   },
   "startHelp": {
     "privateTitle": "Phòng private",
     "private": "Trận bắt đầu khi mọi người trong phòng đã sẵn sàng và phòng có ít nhất số người này. Đặt 1 thì người tạo phòng bấm sẵn sàng là bắt đầu luôn, một mình.",
     "publicTitle": "Tìm trận public",
-    "public": "Ngay khi có ít nhất số người này đang tìm, họ được xếp vào một trận, ai chờ lâu nhất trước, tối đa bằng Số người chơi. Trận không chờ thêm người. Một party luôn chơi cùng một đội, nên party có thể phải chờ đến khi các đội khác chỉ ít hơn đội của party tối đa một người.",
+    "public": "Ngay khi có ít nhất số người này đang tìm, họ được xếp vào một trận, ai chờ lâu nhất trước, tối đa bằng Số người chơi tối đa. Trận không chờ thêm người. Một party luôn chơi cùng một đội và các đội chỉ được chênh nhau tối đa một người, nên party có thể phải chờ: ở chế độ đối kháng, một party 2 người tìm trận một mình sẽ chờ đến khi có người vào đội kia.",
     "matchTitle": "Trong trận",
     "match": "Chỉ các ghế có người mới tham gia. Kết thúc trận cần mọi người còn trong trận xác nhận finish. Người chơi có thể chủ động rời trận để giải phóng ghế. Người mất kết nối vẫn giữ ghế trong thời gian chờ kết nối lại; nếu không quay lại kịp, họ mất ghế và không còn chặn việc kết thúc.",
-    "note": "Chọn từ 1 đến Players. Giá trị càng thấp thì trận bắt đầu càng nhanh nhưng ít người hơn."
+    "note": "Chọn từ 1 đến Số người chơi tối đa. Giá trị càng thấp thì trận bắt đầu càng nhanh nhưng ít người hơn."
   },
   "reconnectHelp": {
     "lostTitle": "Mất kết nối",
@@ -154,14 +154,14 @@
     "offTitle": "Tắt",
     "off": "Không cấp mã. Người chơi chỉ join được từ danh sách room; join bằng mã cũ sẽ nhận lỗi ROOM_CODE_DISABLED.",
     "poolTitle": "Pooling",
-    "pool": "Pooling không dùng cài đặt này. Khi Party lớn nhất lớn hơn 1, mỗi party mới đều có mã mời để bạn bè vào trước khi tìm trận. Lựa chọn vẫn được giữ, nên chuyển lại Room sẽ khôi phục nó."
+    "pool": "Pooling không dùng cài đặt này. Khi Party lớn nhất lớn hơn 1, mỗi party mới đều có mã mời và trưởng party có thể thêm bạn bè bằng mã người chơi trước khi tìm trận. Lựa chọn vẫn được giữ, nên chuyển lại Room sẽ khôi phục nó."
   },
   "waitHelp": {
     "note": "Một lượt tìm được chờ trong pool bao lâu trước khi server hủy. Chỉ áp dụng cho Pooling.",
     "queueTitle": "Trong lúc chờ",
     "queue": "Lượt tìm chờ đến khi đủ số người đang tìm để bắt đầu trận (Ready players to start). Người chờ lâu nhất được ghép trước.",
     "timeoutTitle": "Khi hết thời gian",
-    "timeout": "Server đóng lượt tìm với lý do search_timeout và đưa party về trạng thái đang lập nhóm. Người chơi phải bấm tìm trận lại.",
+    "timeout": "Server đóng lượt tìm với lý do search_timeout và đưa party về trạng thái đang lập nhóm. Trưởng party phải vào hàng chờ lại (Queue in Pool).",
     "unlimitedTitle": "Không giới hạn",
     "unlimited": "Lượt tìm không bao giờ hết hạn. Nó vẫn bị đóng khi người chơi offline (presence_lost) hoặc tự hủy."
   },
@@ -176,7 +176,7 @@
   "styleHelp": {
     "note": "Quyết định cách người chơi của mode này tìm thấy nhau. Có thể đổi bất cứ lúc nào; thay đổi áp dụng cho các lượt tìm và room mới.",
     "clientWarning": "Server cho phép đổi matching style bất cứ lúc nào.\nGame client nằm ngoài tầm kiểm soát của server.\nTrước khi đổi style của một mode đang chạy, studio member phải tự đảm bảo game client hỗ trợ style mới: màn hình tìm trận cho Pooling, danh sách room và tạo room cho Room.",
-    "pool": "Người chơi bấm Tìm trận một mình, hoặc cùng một party gồm bạn bè đã vào bằng mã mời của party (tối đa bằng Party lớn nhất), rồi chờ trong hàng. Máy chủ ghép những người chờ lâu nhất ngay khi đủ người đang tìm (Số người sẵn sàng để bắt đầu), tối đa bằng Số người chơi tối đa, và luôn giữ mỗi party trong cùng một đội. Lượt tìm dừng sau Thời gian chờ tối đa.",
+    "pool": "Người chơi vào hàng chờ một mình, hoặc trưởng party đưa cả party vào hàng chờ (Queue in Pool). Bạn bè vào party bằng mã mời, hoặc trưởng party thêm họ bằng mã người chơi, tối đa bằng Party lớn nhất. Máy chủ ghép những người chờ lâu nhất ngay khi đủ người đang tìm (Số người sẵn sàng để bắt đầu), tối đa bằng Số người chơi tối đa, luôn giữ mỗi party trong cùng một đội và chỉ ghép những người cùng khu vực chơi và cùng nhóm phiên bản. Lượt tìm dừng sau Thời gian chờ tối đa.",
     "room": "Một người tạo room. Người khác chọn room trong danh sách, hoặc join bằng mã room khi bật Cho phép mã room. Trận bắt đầu khi mọi thành viên đã ready và room có ít nhất số người ở Ready players to start. Không có giới hạn thời gian tìm."
   },
   "transportHttp": "HTTP",
@@ -193,9 +193,9 @@
   "maxPartyHelp": {
     "note": "Số người tối đa một party có thể mang vào lượt tìm trận Pooling. Chỉ áp dụng cho Pooling.",
     "oneTitle": "1",
-    "one": "Mỗi người chơi tìm trận một mình. Party không có mã mời.",
+    "one": "Mỗi người chơi tìm trận một mình. Party không có mã mời, và trưởng party không thể thêm người bằng mã người chơi.",
     "moreTitle": "Lớn hơn 1",
-    "more": "Party mới có mã mời. Bạn bè vào bằng mã đó, mọi thành viên bấm sẵn sàng và trưởng party bắt đầu tìm trận. Cả party chơi cùng một đội; người chơi solo lấp các ghế còn trống.",
+    "more": "Party mới có mã mời. Bạn bè vào bằng mã đó, hoặc trưởng party thêm một người bạn đang một mình bằng mã người chơi của bạn đó. Mọi thành viên bấm sẵn sàng và trưởng party bắt đầu tìm trận. Cả party chơi cùng một đội; người chơi solo lấp các ghế còn trống.",
     "limitTitle": "Giới hạn",
     "limit": "Tối đa bằng Số người mỗi đội ở chế độ đối kháng, hoặc Số người chơi tối đa với các chế độ khác. Khi số người mỗi đội hoặc số người chơi giảm, giá trị này tự giảm theo."
   },

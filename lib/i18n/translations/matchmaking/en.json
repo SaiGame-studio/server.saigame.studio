@@ -90,7 +90,7 @@
   "teamPartyHelp": {
     "note": "A party is the group a player is in before the match. A team is the side a player plays on inside the match.",
     "partyTitle": "Party",
-    "party": "Pooling: a party holds 1 player up to Largest party. Friends join it with the party's invite code, or the leader adds a friend with the friend's personal player code (this also lets back a player the leader removed), as long as that friend is alone; Find match alone makes a party of one.\nRoom: the party is the room. Others join from the room list, or with the room code when Allow room code is on, up to Max Players.",
+    "party": "Pooling: a party holds 1 player up to Largest party. Friends join it with the party's invite code, or the leader adds a friend with the friend's personal player code (this also lets back a player the leader removed), as long as that friend is alone. A player who queues alone is a party of one.\nRoom: the party is the room. Others join from the room list, or with the room code when Allow room code is on, up to Max Players.",
     "teamTitle": "Team",
     "team": "The server deals out teams when the match is created. Each player gets a seat (A, B, C…) in order. No teams: no team. Co-op: everyone on team A. Versus: seats are dealt in turn, so with 2 teams A, C, E… are on team A and B, D, F… on team B. In Pooling, every member of a party gets a seat on the same team and solo players fill the free seats. In Room, seats are shuffled, so members of one room can end up on different teams.",
     "sizeTitle": "Players per team",
@@ -104,16 +104,16 @@
     "coop": "All players are on one team (team A) and play together.",
     "versusTitle": "Versus",
     "versus": "Players are split into equal teams that play against each other. Choose the number of teams in Teams per match. Seats are dealt in turn: with 2 teams, A, C, E… are on team A and B, D, F… on team B. One player per team means everyone against everyone.",
-    "note": "Team setup only labels players with teams. The server does not use teams for gameplay. Saving applies to new searches and private matches; active matches keep their settings."
+    "note": "Team setup labels each seat with a team. The server does not use teams for gameplay; Pooling uses them only to keep every party on one team. Saving applies to new searches and private matches; active matches keep their settings."
   },
   "startHelp": {
     "privateTitle": "Private room",
     "private": "The match starts when every player in the room is ready and the room has at least this many players. With 1, a player who creates a room and marks ready starts alone.",
     "publicTitle": "Public search",
-    "public": "As soon as at least this many players are searching, they are put into a match, longest-waiting first, up to Players. The match does not wait for more players. A party always plays on one team, so it can wait until the other teams are at most one player smaller than its team.",
+    "public": "As soon as at least this many players are searching, they are put into a match, longest-waiting first, up to Max Players. The match does not wait for more players. A party always plays on one team and teams may differ by at most one player, so a party can wait for others: in versus, a party of 2 searching alone waits until someone joins the other team.",
     "matchTitle": "During the match",
     "match": "Only the seats that were filled take part. Ending the match needs every player still in it to confirm finish. A player can leave on purpose to free their seat. A player who disconnects keeps the seat during the reconnect window; if they do not return in time, they lose the seat and no longer block the finish.",
-    "note": "Choose from 1 to Players. Lower values start matches faster with fewer players."
+    "note": "Choose from 1 to Max Players. Lower values start matches faster with fewer players."
   },
   "reconnectHelp": {
     "lostTitle": "Disconnected",
@@ -154,14 +154,14 @@
     "offTitle": "Off",
     "off": "No code is given. Players can only join from the room list, and joining with an old code returns ROOM_CODE_DISABLED.",
     "poolTitle": "Pooling",
-    "pool": "Pooling does not use this setting. When Largest party is more than 1, every new party gets an invite code so friends can join before searching. The choice is kept, so switching back to Room restores it."
+    "pool": "Pooling does not use this setting. When Largest party is more than 1, every new party gets an invite code and the leader can add friends with their player code before searching. The choice is kept, so switching back to Room restores it."
   },
   "waitHelp": {
     "note": "How long one search may wait in the pool before the server gives up. Applies only to Pooling.",
     "queueTitle": "While queueing",
     "queue": "The search waits until enough players are searching to start a match (Ready players to start). Players who waited longest are paired first.",
     "timeoutTitle": "When the time runs out",
-    "timeout": "The server closes the search with the reason search_timeout and returns the party to forming. The player must press Find match again.",
+    "timeout": "The server closes the search with the reason search_timeout and returns the party to forming. The leader must queue again (Queue in Pool).",
     "unlimitedTitle": "Unlimited",
     "unlimited": "The search never times out. It still closes when the player goes offline (presence_lost) or cancels."
   },
@@ -176,7 +176,7 @@
   "styleHelp": {
     "note": "Decides how players of this mode find each other. You can switch at any time; the change applies to new searches and rooms.",
     "clientWarning": "The server lets you switch the matching style at any time.\nYour game client is outside the server's control.\nBefore switching a live mode, studio members must make sure the client supports the new style: a search screen for Pooling, a room list and room creation for Room.",
-    "pool": "Players press Find match alone, or as a party of friends who joined with the party's invite code (up to Largest party), and wait in a queue. The server matches the players who waited longest as soon as enough are searching (Ready players to start), up to Max Players, and keeps every party on one team. A search stops after the Max queue time.",
+    "pool": "A player queues alone, or a party leader queues the whole party (Queue in Pool). Friends join a party with its invite code, or the leader adds them with their player code, up to Largest party. The server matches the players who waited longest as soon as enough are searching (Ready players to start), up to Max Players, keeps every party on one team and only matches players with the same gameplay region and build group. A search stops after the Max queue time.",
     "room": "A player creates a room. Others pick it from the room list, or join with its room code when Allow room code is on. The match starts once every member is ready and the room has at least Ready players to start. There is no search time limit."
   },
   "transportHttp": "HTTP",
@@ -193,9 +193,9 @@
   "maxPartyHelp": {
     "note": "The most players one party can bring into a Pooling search. Applies only to Pooling.",
     "oneTitle": "1",
-    "one": "Every player searches alone. Parties get no invite code.",
+    "one": "Every player searches alone. Parties get no invite code, and leaders cannot add players with a player code.",
     "moreTitle": "More than 1",
-    "more": "A new party gets an invite code. Friends join with it, every member marks ready and the leader starts the search. The whole party plays on one team; solo players fill the free seats.",
+    "more": "A new party gets an invite code. Friends join with it, or the leader adds a friend who is alone with the friend's player code. Every member marks ready and the leader starts the search. The whole party plays on one team; solo players fill the free seats.",
     "limitTitle": "Limit",
     "limit": "At most Players per team in versus, or Max Players otherwise. A smaller team or player count lowers it automatically."
   },
