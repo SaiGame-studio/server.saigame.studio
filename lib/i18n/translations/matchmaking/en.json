@@ -218,7 +218,7 @@
     "poolExtraTitle": "{more} or more players searching",
     "poolExtra": "The {count} players who waited longest play now; the others wait for the next match.",
     "partySoloTitle": "Friends who want to play together",
-    "partySolo": "Largest party is 1, so parties get no invite code. Each friend searches alone and can end up on any team.",
+    "partySolo": "Largest party is 1, so parties get no invite code and leaders cannot add players with a player code. Each friend searches alone and can end up on any team.",
     "partyNowTitle": "A party of {party} searching",
     "partyNow": "The match starts at once.",
     "partyWaitTitle": "A party of {party} searching",
@@ -257,7 +257,7 @@
     "poolFullWhyCoop": "Max Players is {players}, and co-op puts every seat on team A.",
     "poolFullWhyNeutral": "Max Players is {players}. Without teams every player only gets a seat.",
     "poolExtraWhy": "One match holds at most Max Players ({players}). The server always serves the searches that waited longest first, and every 2 seconds it forms up to 5 matches per pool.",
-    "partySoloWhy": "Largest party is 1. A party can never hold more than that, so the server gives no invite code and matches every player on their own. Seats, and so teams, follow queue order.",
+    "partySoloWhy": "Largest party is 1. A party can never hold more than that, so the server gives no invite code, refuses adding a player by player code, and matches every player on their own. Seats, and so teams, follow queue order.",
     "partyNowWhy": "The party alone reaches Ready players to start ({start}) and fits in one team, so nobody else is needed.",
     "partyWaitWhy": "The party has fewer players than Ready players to start ({start}), so solo players must search too before a match starts.",
     "partyWaitWhyVersus": "A party always plays on one team. Seats are dealt in turn (A, B, A, B…), so the teams of a match may differ by at most one player. A team of {party} therefore needs at least {others} players on the other teams, and the match also needs Ready players to start ({start}).",
@@ -292,5 +292,27 @@
     "match": "Players only meet others in the same build group and region, so builds that cannot play together never share a match.",
     "releaseTitle": "Shipping a new build",
     "release": "When a new build cannot play with the old one, add a new group (for example v2) and make the new build send it. Remove the old group once old builds are gone: searches from builds that still send it are then refused."
+  },
+  "leaveParty": "Leaving a match",
+  "leavePartyOption": "Also leave the party",
+  "leavePartyHelp": {
+    "note": "What happens to a player's party when they leave a match on purpose (Leave Match). Either way their seat is freed and the others keep playing. A running match keeps the setting it started with.",
+    "offTitle": "Off (default)",
+    "off": "The player stays in the party without a seat. The party returns to forming once none of its members is still in the match, so the same group can start another match together.",
+    "onTitle": "On",
+    "on": "The player also leaves the party at once and is free to join another one. A leaving leader hands over to the earliest remaining member, and the last member out closes the party."
+  },
+  "joinInProgress": "Joining a running match",
+  "joinInProgressOption": "Let players take empty seats",
+  "joinInProgressHelp": {
+    "note": "Lets new players fill empty seats while a match is running, like drop-in shooters. Joining stops once anyone votes to finish. A running match keeps the setting it started with.",
+    "offTitle": "Off (default)",
+    "off": "A match keeps only the players it started with. Seats freed by players who leave stay empty.",
+    "poolTitle": "Pool modes",
+    "pool": "Before forming new matches, the queue seats waiting players in running matches of the same region and build group. A party stays together and, in a versus mode, joins the team with the most empty seats.",
+    "roomTitle": "Room modes",
+    "room": "Running rooms with a free place stay in the room list and accept their room code. A joining player enters the room and takes an empty seat at once.",
+    "seatsTitle": "Which seats",
+    "seats": "Seats freed by players who left or lost their connection, and seats never filled because the match started short. A player who already left this match cannot come back to it."
   }
 }

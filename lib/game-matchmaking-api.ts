@@ -9,6 +9,9 @@ export interface MatchmakingModeSettings {
     match_controller: "system" | "lua_script";
     /** Room style only: players may also join a room with its invite code. Pooling hands out codes when max_party_size > 1. */
     allow_room_code: boolean;
+    /** A player who leaves a match also leaves their party. Off (default) keeps the party together. */
+    leave_match_leaves_party: boolean;
+    allow_join_in_progress: boolean;
     /** Display name; editable at any time. */
     mode_name: string;
     /** Pool searches are paired by the server; rooms are created and joined by players. */

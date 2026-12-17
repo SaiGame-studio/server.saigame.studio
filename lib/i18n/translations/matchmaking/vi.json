@@ -218,7 +218,7 @@
     "poolExtraTitle": "Từ {more} người trở lên đang tìm trận",
     "poolExtra": "{count} người chờ lâu nhất vào trận ngay; những người còn lại chờ trận sau.",
     "partySoloTitle": "Bạn bè muốn chơi cùng nhau",
-    "partySolo": "Party lớn nhất là 1, nên party không có mã mời. Mỗi người tự tìm trận và có thể rơi vào bất kỳ đội nào.",
+    "partySolo": "Party lớn nhất là 1, nên party không có mã mời và trưởng party không thể thêm người bằng mã người chơi. Mỗi người tự tìm trận và có thể rơi vào bất kỳ đội nào.",
     "partyNowTitle": "Một party {party} người đang tìm trận",
     "partyNow": "Trận bắt đầu ngay.",
     "partyWaitTitle": "Một party {party} người đang tìm trận",
@@ -257,7 +257,7 @@
     "poolFullWhyCoop": "Số người chơi tối đa là {players}, và chế độ hợp tác đặt mọi ghế vào đội A.",
     "poolFullWhyNeutral": "Số người chơi tối đa là {players}. Không chia đội nên mỗi người chơi chỉ có một ghế.",
     "poolExtraWhy": "Một trận chứa tối đa Số người chơi tối đa ({players}). Máy chủ luôn ưu tiên những lượt tìm chờ lâu nhất, và cứ 2 giây tạo tối đa 5 trận cho mỗi pool.",
-    "partySoloWhy": "Party lớn nhất là 1. Party không bao giờ chứa nhiều hơn số đó, nên máy chủ không cấp mã mời và ghép từng người riêng lẻ. Ghế, và do đó đội, đi theo thứ tự chờ.",
+    "partySoloWhy": "Party lớn nhất là 1. Party không bao giờ chứa nhiều hơn số đó, nên máy chủ không cấp mã mời, từ chối thêm người bằng mã người chơi và ghép từng người riêng lẻ. Ghế, và do đó đội, đi theo thứ tự chờ.",
     "partyNowWhy": "Riêng party đã đạt Số người sẵn sàng để bắt đầu ({start}) và vừa một đội, nên không cần thêm ai.",
     "partyWaitWhy": "Party có ít người hơn Số người sẵn sàng để bắt đầu ({start}), nên phải có thêm người chơi solo cùng tìm thì trận mới bắt đầu.",
     "partyWaitWhyVersus": "Một party luôn chơi cùng một đội. Ghế được chia lần lượt (A, B, A, B…), nên các đội trong trận chỉ được chênh nhau tối đa một người. Vì vậy một đội {party} người cần ít nhất {others} người ở các đội khác, và trận cũng phải đạt Số người sẵn sàng để bắt đầu ({start}).",
@@ -292,5 +292,27 @@
     "match": "Người chơi chỉ gặp những người cùng nhóm phiên bản và cùng khu vực, nên các bản build không chơi được với nhau sẽ không bao giờ vào chung trận.",
     "releaseTitle": "Phát hành bản build mới",
     "release": "Khi bản build mới không chơi được với bản cũ, hãy thêm một nhóm mới (ví dụ v2) và cho bản build mới gửi nhóm đó. Xóa nhóm cũ khi không còn bản build cũ: lúc đó các lượt tìm trận từ bản build vẫn gửi nhóm cũ sẽ bị từ chối."
+  },
+  "leaveParty": "Rời trận",
+  "leavePartyOption": "Rời luôn party",
+  "leavePartyHelp": {
+    "note": "Điều gì xảy ra với party của người chơi khi họ chủ động rời trận (Leave Match). Dù bật hay tắt, ghế của họ được giải phóng và những người khác chơi tiếp. Trận đang chơi giữ cài đặt lúc bắt đầu.",
+    "offTitle": "Tắt (mặc định)",
+    "off": "Người chơi vẫn ở trong party nhưng không còn ghế. Party trở về trạng thái đang lập nhóm khi không còn thành viên nào trong trận, nên cả nhóm có thể cùng bắt đầu trận khác.",
+    "onTitle": "Bật",
+    "on": "Người chơi rời luôn party ngay lập tức và có thể vào party khác. Nếu trưởng party rời, quyền trưởng chuyển cho thành viên vào sớm nhất còn lại; người cuối cùng rời sẽ đóng party."
+  },
+  "joinInProgress": "Vào trận đang diễn ra",
+  "joinInProgressOption": "Cho người chơi vào ghế trống",
+  "joinInProgressHelp": {
+    "note": "Cho người chơi mới vào các ghế trống khi trận đang diễn ra, giống các game bắn súng cho vào giữa trận. Không vào được nữa khi có người bỏ phiếu kết thúc. Trận đang chạy giữ thiết lập lúc bắt đầu.",
+    "offTitle": "Tắt (mặc định)",
+    "off": "Trận chỉ có những người chơi lúc bắt đầu. Ghế của người rời trận bỏ trống.",
+    "poolTitle": "Chế độ pool",
+    "pool": "Trước khi tạo trận mới, hàng chờ đưa người đang chờ vào các trận đang chạy cùng region và build group. Party luôn đi cùng nhau và, ở chế độ versus, vào đội còn nhiều ghế trống nhất.",
+    "roomTitle": "Chế độ room",
+    "room": "Room đang chơi còn chỗ vẫn hiện trong danh sách room và nhận mã room. Người vào sẽ vào room và nhận ngay một ghế trống.",
+    "seatsTitle": "Ghế nào",
+    "seats": "Ghế của người đã rời trận hoặc mất kết nối, và ghế chưa có ai vì trận bắt đầu khi chưa đủ người. Người đã rời trận này không thể quay lại."
   }
 }

@@ -5,6 +5,7 @@ import { CircleHelp, LockKeyhole, TriangleAlert } from "lucide-react";
 import { InlineEditField } from "./InlineEditField";
 import { GameMatchmakingScenarios } from "./GameMatchmakingScenarios";
 import { GameMatchmakingPoolValues, type PoolValueField } from "./GameMatchmakingPoolValues";
+import { GameMatchmakingCheckboxRow } from "./GameMatchmakingCheckboxRow";
 import { CopyButton } from "@/components/CopyButton";
 import { ApiError } from "@/lib/api-client";
 import { Switch } from "@/components/ui/switch";
@@ -238,7 +239,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         return persist(mode, field, next);
     }
 
-    async function persist(mode: MatchmakingMode, field: Field | Toggle | PoolValueField | "matching_style" | "allow_room_code",
+    async function persist(mode: MatchmakingMode, field: Field | Toggle | PoolValueField | "matching_style" | "allow_room_code" | "leave_match_leaves_party" | "allow_join_in_progress",
         next: boolean | number | string | string[]) {
         if (saving || creating) return false;
         setError(null);
@@ -333,6 +334,14 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         team_size: {
             note: "matchmaking.teamPartyHelp.note",
             items: ["party", "team", "size"].map(key => [key, `matchmaking.teamPartyHelp.${key}Title`, `matchmaking.teamPartyHelp.${key}`]),
+        },
+        leave_party: {
+            note: "matchmaking.leavePartyHelp.note",
+            items: ["off", "on"].map(key => [key, `matchmaking.leavePartyHelp.${key}Title`, `matchmaking.leavePartyHelp.${key}`]),
+        },
+        join_in_progress: {
+            note: "matchmaking.joinInProgressHelp.note",
+            items: ["off", "pool", "room", "seats"].map(key => [key, `matchmaking.joinInProgressHelp.${key}Title`, `matchmaking.joinInProgressHelp.${key}`]),
         },
         regions: {
             note: "matchmaking.regionHelp.note",
@@ -593,6 +602,16 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                 {selectedMode.matching_style !== "room" && <GameMatchmakingPoolValues mode={selectedMode}
                     disabled={creating || saving || deleting || !!editing}
                     save={(field, values) => persist(selectedMode, field, values)} help={(id, label, field) => fieldHelp(id, label, field)}/>}
+                <GameMatchmakingCheckboxRow id="game-matchmaking-leave-party" label={t("matchmaking.leaveParty")}
+                    option={t("matchmaking.leavePartyOption")} checked={selectedMode.leave_match_leaves_party ?? false}
+                    help={fieldHelp("game-matchmaking-leave-party", t("matchmaking.leaveParty"), "leave_party")}
+                    disabled={creating || saving || deleting || !!editing}
+                    onChange={checked => void persist(selectedMode, "leave_match_leaves_party", checked)}/>
+                <GameMatchmakingCheckboxRow id="game-matchmaking-join-in-progress" label={t("matchmaking.joinInProgress")}
+                    option={t("matchmaking.joinInProgressOption")} checked={selectedMode.allow_join_in_progress ?? false}
+                    help={fieldHelp("game-matchmaking-join-in-progress", t("matchmaking.joinInProgress"), "join_in_progress")}
+                    disabled={creating || saving || deleting || !!editing}
+                    onChange={checked => void persist(selectedMode, "allow_join_in_progress", checked)}/>
                 {/* Room codes only exist for rooms; the option is the last setting of a room-style mode. */}
                 {selectedMode.matching_style === "room" && <div id="game-matchmaking-room-code-row" className="min-w-0 space-y-2">
                     <div id="game-matchmaking-room-code-label-row" className="flex items-center gap-1">
