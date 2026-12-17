@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CircleHelp, LockKeyhole, TriangleAlert } from "lucide-react";
 import { InlineEditField } from "./InlineEditField";
+import { GameMatchmakingScenarios } from "./GameMatchmakingScenarios";
 import { CopyButton } from "@/components/CopyButton";
 import { ApiError } from "@/lib/api-client";
 import { Switch } from "@/components/ui/switch";
@@ -15,6 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
     AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { createTwoPlayerMode, deleteMatchmakingMode, listMatchmakingModes, saveMatchmakingMode, type MatchmakingMode } from "@/lib/game-matchmaking-api";
 import { useTranslation } from "@/lib/i18n/use-translation";
+import { useToast } from "@/hooks/use-toast";
 
 const switches = [
     { field: "enabled", label: "enabled" },
@@ -30,6 +32,7 @@ const summaryFields = [
     { field: "team_setup", label: "teamSetup" },
     { field: "team_count", label: "teamCount" },
     { field: "team_size", label: "teamSize" },
+    { field: "max_party_size", label: "maxPartySize" },
     { field: "min_players_to_start", label: "minPlayersToStart" },
     { field: "game_rule", label: "rule" },
     { field: "match_controller", label: "matchController" },
@@ -81,7 +84,13 @@ function versusTeamCounts(players: number) {
 function numberRange(mode: MatchmakingMode, field: Field): [number, number] | null {
     if (mode.client_transport === "http") {
         // HTTP matches start once this many players are ready, up to the player count.
-        return field === "min_players_to_start" ? [1, mode.player_count ?? 2] : null;
+        if (field === "min_players_to_start") return [1, mode.player_count ?? 2];
+        // A party plays in one team: up to the team size in versus, otherwise up to the player count.
+        if (field === "max_party_size") {
+            const players = mode.player_count ?? 2;
+            return [1, mode.team_setup === "versus" && mode.team_count > 0 ? players / mode.team_count : players];
+        }
+        return null;
     }
     const seats = Math.max(mode.private_max_players, mode.min_players_to_start);
     if (field === "team_count") return [Math.ceil(seats / mode.team_size), 4];
@@ -95,6 +104,7 @@ function numberRange(mode: MatchmakingMode, field: Field): [number, number] | nu
 
 export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
     const { t } = useTranslation();
+    const { toast } = useToast();
     const [modes, setModes] = useState<MatchmakingMode[] | null>(null);
     const [modeKey, setModeKey] = useState("");
     const [creating, setCreating] = useState(false);
@@ -189,7 +199,9 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             setDeleted(mode.mode_key);
         } catch (err) {
             const code = err instanceof ApiError ? err.data?.message_code : undefined;
-            setError(code === "MATCHMAKING_MODE_IN_USE" ? "matchmaking.deleteInUse" : "matchmaking.deleteFailed");
+            // Delete errors are shown as a toast, so the card itself stays unchanged.
+            toast({ variant: "destructive", title: t("matchmaking.delete"),
+                description: t(code === "MATCHMAKING_MODE_IN_USE" ? "matchmaking.deleteInUse" : "matchmaking.deleteFailed") });
         } finally {
             setDeleting(false);
         }
@@ -252,6 +264,11 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                 !versusTeamCounts(updated.player_count ?? 2).includes(updated.team_count)) {
                 updated.team_count = 2;
             }
+            // A smaller team or player count lowers the largest party, which must fit in one team.
+            const partyLimit = numberRange(updated, "max_party_size");
+            if (partyLimit && updated.max_party_size > partyLimit[1]) {
+                updated.max_party_size = partyLimit[1];
+            }
             const result = await saveMatchmakingMode(gameId, mode_key, updated);
             setModes(current => current?.map(item => item.mode_key === mode_key ? result : item) ?? null);
             setEditing(null);
@@ -306,6 +323,10 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         min_players_to_start: {
             note: "matchmaking.startHelp.note",
             items: ["private", "public", "match"].map(key => [key, `matchmaking.startHelp.${key}Title`, `matchmaking.startHelp.${key}`]),
+        },
+        max_party_size: {
+            note: "matchmaking.maxPartyHelp.note",
+            items: ["one", "more", "limit"].map(key => [key, `matchmaking.maxPartyHelp.${key}Title`, `matchmaking.maxPartyHelp.${key}`]),
         },
         team_size: {
             note: "matchmaking.teamPartyHelp.note",
@@ -382,8 +403,8 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
     function renderField(mode: MatchmakingMode, field: Field, label: string) {
         const id = `game-matchmaking-summary-${field}`;
         const value = mode[field];
-        // Rooms have no queue, so the search limit only applies to pooling.
-        if (field === "max_wait_seconds" && mode.matching_style === "room") return null;
+        // Rooms have no queue, so the search limit and the largest party only apply to pooling.
+        if ((field === "max_wait_seconds" || field === "max_party_size") && mode.matching_style === "room") return null;
         if (field === "player_count" || field === "team_setup") {
             if (mode.client_transport !== "http" || value == null) return null;
         }
@@ -405,7 +426,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             (typeof value === "number" && field !== "player_count" && field !== "reconnect_grace_seconds" && field !== "max_wait_seconds" && !teamChoice && (!range || range[0] >= range[1]));
         if (fixed) {
             return <div id={`${id}-row`} key={field} className="min-w-0 space-y-2">
-                {field === "rules_version" || field === "team_size"
+                {field === "rules_version" || field === "team_size" || field === "max_party_size"
                     ? <div id={`${id}-label-row`} className="flex items-center gap-1">
                         <div id={`${id}-label`} className={labelClass}>{label}</div>
                         {fieldHelp(id, field === "team_size" ? t("matchmaking.teamVsParty") : label, field)}
@@ -437,7 +458,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         // The editor keeps the cell's width and sizes its control to the value instead of filling the row.
         return <div id={`${id}-row`} key={field} className={`min-w-0 [&_.inline-edit-field-editor-inputs]:flex-initial ${editing && !active ? "[&_.inline-edit-field-view_button]:invisible" : ""}`}>
             <InlineEditField id={id} label={label} display={display}
-                labelAddon={field === "team_setup" || field === "game_rule" || field === "match_controller" || field === "max_wait_seconds" ||
+                labelAddon={field === "team_setup" || field === "game_rule" || field === "match_controller" || field === "max_wait_seconds" || field === "max_party_size" ||
                     ((field === "min_players_to_start" || field === "reconnect_grace_seconds") && mode.client_transport === "http")
                     ? fieldHelp(id, label, field) : undefined} disabled={creating || saving || !!editing}
                 onEdit={() => { setEditing(field); change(String(value)); setError(null); }}
@@ -622,5 +643,6 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                 </AlertDialog>
             </div>
         </section>}
+        {selectedMode && <GameMatchmakingScenarios mode={selectedMode}/>}
     </section>;
 }
