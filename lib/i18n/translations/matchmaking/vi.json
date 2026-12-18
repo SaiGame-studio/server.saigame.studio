@@ -256,7 +256,7 @@
     "poolFullWhyVersus": "Số người chơi tối đa là {players} và Số đội mỗi trận là {teams}, nên mỗi đội có {size} người. Ghế được chia lần lượt cho các đội nên các đội luôn bằng nhau.",
     "poolFullWhyCoop": "Số người chơi tối đa là {players}, và chế độ hợp tác đặt mọi ghế vào đội A.",
     "poolFullWhyNeutral": "Số người chơi tối đa là {players}. Không chia đội nên mỗi người chơi chỉ có một ghế.",
-    "poolExtraWhy": "Một trận chứa tối đa Số người chơi tối đa ({players}). Máy chủ luôn ưu tiên những lượt tìm chờ lâu nhất, và cứ 2 giây tạo tối đa 5 trận cho mỗi pool.",
+    "poolExtraWhy": "Một trận chứa tối đa Số người chơi tối đa ({players}). Máy chủ luôn ưu tiên những lượt tìm chờ lâu nhất, và cứ 2 giây tạo tối đa 50 trận cho mỗi pool.",
     "partySoloWhy": "Party lớn nhất là 1. Party không bao giờ chứa nhiều hơn số đó, nên máy chủ không cấp mã mời, từ chối thêm người bằng mã người chơi và ghép từng người riêng lẻ. Ghế, và do đó đội, đi theo thứ tự chờ.",
     "partyNowWhy": "Riêng party đã đạt Số người sẵn sàng để bắt đầu ({start}) và vừa một đội, nên không cần thêm ai.",
     "partyWaitWhy": "Party có ít người hơn Số người sẵn sàng để bắt đầu ({start}), nên phải có thêm người chơi solo cùng tìm thì trận mới bắt đầu.",

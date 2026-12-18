@@ -46,13 +46,25 @@ function partySums(sizes: number[], limit: number) {
 
 /**
  * Simulates one pass of public matching for tickets of the given party sizes, oldest first.
+ * When that seats too few players, it retries once with parties placed first.
  * Must match selectSeats in ss-go internal/services/matchmaking/matcher.go.
  */
 export function simulateMatch(mode: MatchmakingMode, partySizes: number[]): SimulatedTeam[] | null {
+    const oldestFirst = partySizes.map((_, i) => i);
+    const result = simulateInOrder(mode, partySizes, oldestFirst);
+    if (result) return result;
+    const parties = oldestFirst.filter(i => partySizes[i] > 1);
+    if (parties.length === 0 || parties.length === partySizes.length) return null;
+    return simulateInOrder(mode, partySizes, [...parties, ...oldestFirst.filter(i => partySizes[i] <= 1)]);
+}
+
+/** Places tickets in the given order; mirrors seatInOrder in matcher.go. */
+function simulateInOrder(mode: MatchmakingMode, partySizes: number[], order: number[]): SimulatedTeam[] | null {
     const { teamCount, teamSize } = teamShape(mode);
     const teams: number[][] = Array.from({ length: teamCount }, () => []);
     const free = Array<number>(teamCount).fill(teamSize);
-    partySizes.forEach((size, i) => {
+    order.forEach(i => {
+        const size = partySizes[i];
         let k = 0;
         free.forEach((f, j) => { if (f > free[k]) k = j; });
         if (size < 1 || size > free[k]) return;

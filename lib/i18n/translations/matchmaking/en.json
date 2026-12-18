@@ -256,7 +256,7 @@
     "poolFullWhyVersus": "Max Players is {players} and Teams per match is {teams}, so each team holds {size}. Seats are dealt in turn across the teams, which keeps them equal.",
     "poolFullWhyCoop": "Max Players is {players}, and co-op puts every seat on team A.",
     "poolFullWhyNeutral": "Max Players is {players}. Without teams every player only gets a seat.",
-    "poolExtraWhy": "One match holds at most Max Players ({players}). The server always serves the searches that waited longest first, and every 2 seconds it forms up to 5 matches per pool.",
+    "poolExtraWhy": "One match holds at most Max Players ({players}). The server always serves the searches that waited longest first, and every 2 seconds it forms up to 50 matches per pool.",
     "partySoloWhy": "Largest party is 1. A party can never hold more than that, so the server gives no invite code, refuses adding a player by player code, and matches every player on their own. Seats, and so teams, follow queue order.",
     "partyNowWhy": "The party alone reaches Ready players to start ({start}) and fits in one team, so nobody else is needed.",
     "partyWaitWhy": "The party has fewer players than Ready players to start ({start}), so solo players must search too before a match starts.",
