@@ -1,18 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CircleCheck, CircleX, Clock, Info, type LucideIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { simulateMatchmakingMode, type MatchmakingMode, type SimulatedTeamResult } from "@/lib/game-matchmaking-api";
-import { buildRewardScenarios, buildScenarios, caseKey, scenarioCases, type MatchScenario, type SimulationResults } from "@/lib/matchmaking-scenarios";
+import { simulateMatchmakingMode, type MatchmakingMode } from "@/lib/game-matchmaking-api";
+import { buildRewardScenarios, buildScenarios, caseKey, scenarioCases, scenarioStatus, type MatchScenario, type ScenarioStatus, type SimulationResults } from "@/lib/matchmaking-scenarios";
 import { useTranslation } from "@/lib/i18n/use-translation";
+import { RewardDiagram, TeamDiagram } from "./GameMatchmakingScenarioDiagram";
+import { GameMatchmakingRewardRules } from "./GameMatchmakingRewardRules";
 
 // Scenario tabs, kept in the scenarios query parameter next to tab=modes.
-const scenarioTabs = [["forming", "tabForming"], ["rewards", "tabRewards"]] as const;
+const scenarioTabs = [["forming", "tabForming"], ["rewards", "tabRewards"], ["events", "tabEvents"]] as const;
 type ScenarioTab = (typeof scenarioTabs)[number][0];
 
+// Icon and colour of each scenario status, shown before the one-line result.
+const statusIcons: Record<ScenarioStatus, [LucideIcon, string]> = {
+    ok: [CircleCheck, "text-emerald-400"],
+    wait: [Clock, "text-amber-400"],
+    refused: [CircleX, "text-rose-400"],
+    info: [Info, "text-sky-400"],
+};
+
 function parseScenarioTab(value: string | null): ScenarioTab {
-    return value === "rewards" ? "rewards" : "forming";
+    return value === "rewards" || value === "events" ? value : "forming";
 }
 
 /** What can happen with the saved settings of one mode; the server simulates the matches again for each saved version. */
@@ -47,34 +58,38 @@ export function GameMatchmakingScenarios({ gameId, mode }: { gameId: string; mod
         router.replace(`${pathname}?${query}`, { scroll: false });
     }
 
-    function teamsText(teams: SimulatedTeamResult[]) {
-        return teams.filter(team => team.players > 0).map(team => {
-            const base = team.label
-                ? t("matchmaking.scenarios.team", { team: team.label, count: team.players })
-                : t("matchmaking.scenarios.noTeam", { count: team.players });
-            return team.party_players > 0 ? `${base} ${t("matchmaking.scenarios.withParty", { count: team.party_players })}` : base;
-        }).join(" · ");
-    }
-
+    // Each scenario shows its title and a diagram; the explanation text opens on demand.
     function scenarioList(id: string, list: MatchScenario[]) {
         return <ul id={id} className="divide-y text-sm">
-            {list.map(scenario => <li id={`game-matchmaking-scenario-${scenario.key}`} key={scenario.key} className="space-y-1 py-3">
-                <p id={`game-matchmaking-scenario-${scenario.key}-title`} className="font-medium">
-                    {t(`matchmaking.scenarios.${scenario.key}Title`, scenario.params)}
-                </p>
-                <p id={`game-matchmaking-scenario-${scenario.key}-body`} className="text-muted-foreground">
-                    {t(`matchmaking.scenarios.${scenario.key}`, scenario.params)}
-                    {scenario.teams && <span id={`game-matchmaking-scenario-${scenario.key}-teams`} className="block font-medium text-foreground">
-                        {teamsText(scenario.teams)}
-                    </span>}
-                </p>
-                <p id={`game-matchmaking-scenario-${scenario.key}-why`} className="text-muted-foreground">
-                    <span id={`game-matchmaking-scenario-${scenario.key}-why-label`} className="font-medium text-foreground">
-                        {t("matchmaking.scenarios.why")}
-                    </span>{" "}
-                    {t(`matchmaking.scenarios.${scenario.why}`, scenario.params)}
-                </p>
-            </li>)}
+            {list.map(scenario => {
+                const itemId = `game-matchmaking-scenario-${scenario.key}`;
+                const diagram = scenario.seats ? <RewardDiagram id={`${itemId}-diagram`} seats={scenario.seats}/>
+                    : scenario.teams ? <TeamDiagram id={`${itemId}-diagram`} teams={scenario.teams} size={Number(scenario.params.size)}/>
+                    : null;
+                const status = scenarioStatus(scenario.key);
+                const [StatusIcon, statusColor] = statusIcons[status];
+                return <li id={itemId} key={scenario.key} className="space-y-2 py-3">
+                    <p id={`${itemId}-title`} className="font-medium">{t(`matchmaking.scenarios.${scenario.key}Title`, scenario.params)}</p>
+                    <p id={`${itemId}-result`} className="flex items-center gap-1.5 font-semibold">
+                        <StatusIcon id={`${itemId}-result-icon`} className={`h-4 w-4 shrink-0 ${statusColor}`} aria-hidden="true"/>
+                        <span className="sr-only">{t(`matchmaking.scenarios.status_${status}`)}</span>
+                        {t(`matchmaking.scenarios.${scenario.key}Short`, scenario.params)}
+                    </p>
+                    {diagram}
+                    <details id={`${itemId}-details`} className="group">
+                        <summary id={`${itemId}-details-toggle`} className="cursor-pointer select-none text-xs font-medium text-blue-400 hover:underline">
+                            {t("matchmaking.scenarios.details")}
+                        </summary>
+                        <div id={`${itemId}-details-content`} className="mt-2 space-y-1">
+                            <p id={`${itemId}-body`} className="text-muted-foreground">{t(`matchmaking.scenarios.${scenario.key}`, scenario.params)}</p>
+                            <p id={`${itemId}-why`} className="text-muted-foreground">
+                                <span id={`${itemId}-why-label`} className="font-medium text-foreground">{t("matchmaking.scenarios.why")}</span>{" "}
+                                {t(`matchmaking.scenarios.${scenario.why}`, scenario.params)}
+                            </p>
+                        </div>
+                    </details>
+                </li>;
+            })}
         </ul>;
     }
 
@@ -100,6 +115,9 @@ export function GameMatchmakingScenarios({ gameId, mode }: { gameId: string; mod
             </TabsContent>
             <TabsContent id="game-matchmaking-scenarios-panel-rewards" value="rewards">
                 {scenarioList("game-matchmaking-scenarios-reward-list", rewardScenarios)}
+            </TabsContent>
+            <TabsContent id="game-matchmaking-scenarios-panel-events" value="events">
+                <GameMatchmakingRewardRules/>
             </TabsContent>
         </Tabs>
     </section>;

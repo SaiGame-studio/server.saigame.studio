@@ -10,7 +10,41 @@ export interface MatchScenario {
     why: string;
     params: Record<string, string | number>;
     /** Teams of the resulting match, or null when no match starts. */
-    teams?: SimulatedTeamResult[] | null;
+    teams?: ScenarioTeam[] | null;
+    /** Reward scenarios: every seat, what its client sends and what it gets, drawn as a diagram. */
+    seats?: RewardSeat[];
+}
+
+/** How a scenario ends, shown as an icon before its one-line result. */
+export type ScenarioStatus = "ok" | "wait" | "refused" | "info";
+
+const scenarioStatuses: Record<string, ScenarioStatus> = {
+    poolStart: "ok", poolStartFull: "ok", poolFull: "ok", poolExtra: "ok", partyNow: "ok", partyPair: "ok", roomStart: "ok", rewardGive: "ok", rewardOneWinner: "ok", rewardAllLose: "ok",
+    poolBelow: "wait", poolBelowUnlimited: "wait", partyWait: "wait", partyPairWait: "wait", roomBelow: "wait",
+    partyFull: "refused", roomFull: "refused", rewardNone: "refused", rewardLeft: "refused", rewardOff: "refused", rewardNoLosers: "refused",
+};
+
+/** The status of a scenario key; scenarios that only describe a rule are "info". */
+export function scenarioStatus(key: string): ScenarioStatus {
+    return scenarioStatuses[key] ?? "info";
+}
+
+/** A simulated team with the size of each search seated in it, so a party is drawn as one group. */
+export interface ScenarioTeam extends SimulatedTeamResult {
+    /** Player count of each search (1 = solo player, more = one party), in seating order. */
+    groups: number[];
+}
+
+/** One seat of a reward diagram. */
+export interface RewardSeat {
+    seat: string;
+    /** Team index for the seat colour; null without teams. */
+    team: number | null;
+    /** The game_reward contents this seat's client sends, if any. */
+    sends?: string[];
+    outcome: "win" | "lose" | "left" | "nothing" | "pending";
+    /** Packs the seat opens for a win or lose outcome. */
+    packs?: number;
 }
 
 function teamShape(mode: MatchmakingMode) {
@@ -45,7 +79,8 @@ export function scenarioCases(mode: MatchmakingMode): number[][] {
 
 /** The scenarios to show for a mode, in reading order, using the simulated matches of scenarioCases. */
 export function buildScenarios(mode: MatchmakingMode, results: SimulationResults): MatchScenario[] {
-    const simulateMatch = (sizes: number[]) => results.get(caseKey(sizes)) ?? null;
+    const simulateMatch = (sizes: number[]): ScenarioTeam[] | null =>
+        results.get(caseKey(sizes))?.map(team => ({ ...team, groups: team.tickets.map(ticket => sizes[ticket] ?? 1) })) ?? null;
     const players = mode.player_count ?? 2;
     const start = mode.min_players_to_start;
     const { teamCount, teamSize } = teamShape(mode);
@@ -55,7 +90,7 @@ export function buildScenarios(mode: MatchmakingMode, results: SimulationResults
         wait: mode.max_wait_seconds / 60, grace: mode.reconnect_grace_seconds / 60 };
     const setup = mode.team_setup === "versus" ? "Versus" : mode.team_setup === "coop" ? "Coop" : "Neutral";
     const out: MatchScenario[] = [];
-    const add = (key: string, why: string, params: Record<string, string | number> = {}, teams?: SimulatedTeamResult[] | null) =>
+    const add = (key: string, why: string, params: Record<string, string | number> = {}, teams?: ScenarioTeam[] | null) =>
         out.push({ key, why, params: { ...base, ...params }, teams });
     if (mode.matching_style === "room") {
         add("roomStart", "roomStartWhy");
@@ -104,27 +139,64 @@ const seatLetters = (players: number) => Array.from({ length: players }, (_, i) 
 
 /**
  * Match reward scenarios: what the game client sends and who opens the win or lose packs.
- * The example result is team A in versus (seats dealt A, B, A, B…), everyone in co-op and seat A without teams.
+ * "winners-…" picks the seats that open the win packs and "losers-…" the seats that open the lose packs; each
+ * side is agreed on its own. The example winners are team A in versus (seats dealt A, B, A, B…), everyone in
+ * co-op and seat A without teams.
  */
 export function buildRewardScenarios(mode: MatchmakingMode): MatchScenario[] {
     const { teamCount } = teamShape(mode);
     const out: MatchScenario[] = [];
-    const add = (key: string, why: string, params: Record<string, string | number> = {}) => out.push({ key, why, params });
+    const add = (key: string, why: string, params: Record<string, string | number>, seatList?: RewardSeat[]) =>
+        out.push({ key, why, params, seats: seatList });
     const win = mode.win_gacha_pack_ids?.length ?? 0;
     const lose = mode.lose_gacha_pack_ids?.length ?? 0;
     if (win === 0 && lose === 0) {
-        add("rewardOff", "rewardOffWhy");
+        add("rewardOff", "rewardOffWhy", {});
         return out;
     }
     const seats = seatLetters(mode.player_count ?? 2);
+    const team = (i: number) => mode.team_setup === "versus" ? i % teamCount : mode.team_setup === "coop" ? 0 : null;
+    const needed = Math.floor(seats.length / 2) + 1;
+    const players = seats.length;
     const winners = mode.team_setup === "versus" ? seats.filter((_, i) => i % teamCount === 0)
         : mode.team_setup === "coop" ? seats : seats.slice(0, 1);
+    const losers = seats.filter(seat => !winners.includes(seat));
+    const contents = (w: string[], l: string[]) => [
+        ...(w.length ? [`winners-${w.join("")}`] : []),
+        ...(l.length ? [`losers-${l.join("")}`] : []),
+    ];
+    // Every seat sends the same contents; each seat opens the packs of the agreed side it is in, or nothing.
+    const agreed = (w: string[], l: string[], sends = contents(w, l)) => seats.map((seat, i): RewardSeat =>
+        w.includes(seat) ? { seat, team: team(i), sends, outcome: "win", packs: win }
+            : l.includes(seat) ? { seat, team: team(i), sends, outcome: "lose", packs: lose }
+                : { seat, team: team(i), sends, outcome: "nothing" });
+    const list = (letters: string[]) => letters.join(", ");
     const example = `winners-${winners.join("")}`;
-    const losers = seats.filter(seat => !winners.includes(seat)).join(", ") || "—";
-    const needed = Math.floor(seats.length / 2) + 1;
-    add("rewardSend", "rewardSendWhy", { example, key: example.toLowerCase() });
-    add("rewardGive", "rewardGiveWhy", { example, winners: winners.join(", "), losers, win, lose, needed, players: seats.length });
-    add("rewardNone", "rewardNoneWhy", { needed, players: seats.length });
-    add("rewardLeft", "rewardLeftWhy");
+    const exampleLose = losers.length ? `losers-${losers.join("")}` : `losers-${seats.join("")}`;
+
+    add("rewardSend", "rewardSendWhy", { example, exampleLose, key: example.toLowerCase() },
+        seats.map((seat, i) => ({ seat, team: team(i), sends: contents(winners, losers), outcome: "pending" })));
+    if (winners.length > 1) {
+        add("rewardGive", "rewardGiveWhy", { winners: list(winners), losers: list(losers) || "—", win, lose, needed, players },
+            agreed(winners, losers));
+    }
+    // One player wins and every other seat loses.
+    const solo = seats.slice(0, 1);
+    const rest = seats.slice(1);
+    add("rewardOneWinner", "rewardOneWinnerWhy", { seat: solo[0], losers: list(rest) || "—", win, lose, needed, players },
+        agreed(solo, rest));
+    // Without a losers-… result the other seats open nothing.
+    if (losers.length) {
+        add("rewardNoLosers", "rewardNoLosersWhy", { example, losers: list(losers) }, agreed(winners, [], [example]));
+    }
+    // Everyone lost: only losers-… with every seat.
+    add("rewardAllLose", "rewardAllLoseWhy", { content: `losers-${seats.join("")}`, lose }, agreed([], seats));
+    // Every seat claims its own win, so no result reaches more than half the seats.
+    add("rewardNone", "rewardNoneWhy", { needed, players },
+        seats.map((seat, i) => ({ seat, team: team(i), sends: [`winners-${seat}`], outcome: "nothing" })));
+    // The first winner leaves before the end; in a 1v1 that is the only winner.
+    const leaver = winners[0];
+    add("rewardLeft", "rewardLeftWhy", { seat: leaver },
+        agreed(winners, losers).map(seat => seat.seat === leaver ? { seat: seat.seat, team: seat.team, outcome: "left" } : seat));
     return out;
 }
