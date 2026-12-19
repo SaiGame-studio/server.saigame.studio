@@ -1,0 +1,79 @@
+import { api } from "@/lib/api-client";
+
+/** Live matchmaking counts of one game. */
+export interface MatchmakingActivitySummary {
+    /** Searches waiting in the queue, one per party. */
+    queued_searches: number;
+    /** Sum of the party sizes of those searches. */
+    queued_players: number;
+    running_matches: number;
+    /** Open and running rooms of room-style modes. */
+    rooms: number;
+}
+
+export interface QueuedSearch {
+    ticket_id: string;
+    party_id: string;
+    mode_key: string;
+    rules_version: number;
+    party_size: number;
+    profile_ids: string[];
+    gameplay_region: string;
+    build_group: string;
+    queued_at: string;
+    expires_at: string;
+}
+
+export interface LiveMatch {
+    match_id: string;
+    mode_key: string;
+    rules_version: number;
+    game_rule: string;
+    team_setup: string;
+    player_count: number;
+    /** Seats not yet released. */
+    players: number;
+    is_private: boolean;
+    gameplay_region: string;
+    build_group: string;
+    created_at: string;
+}
+
+export interface LiveRoom {
+    room_id: string;
+    mode_key: string;
+    leader_profile_id: string;
+    players: number;
+    max_players: number;
+    private: boolean;
+    /** "forming" before the match starts, "assigned" while it runs. */
+    state: "forming" | "assigned";
+    created_at: string;
+}
+
+/** One Load more page; next_cursor is null on the last page. */
+export interface ActivityPage<T> {
+    items: T[];
+    next_cursor: string | null;
+}
+
+export const activityLists = ["searches", "matches", "rooms"] as const;
+export type ActivityList = (typeof activityLists)[number];
+
+export interface ActivityItemByList {
+    searches: QueuedSearch;
+    matches: LiveMatch;
+    rooms: LiveRoom;
+}
+
+const endpoint = (gameId: string) => `/api/v1/games/${encodeURIComponent(gameId)}/matchmaking/activity`;
+
+export function getMatchmakingActivitySummary(gameId: string): Promise<MatchmakingActivitySummary> {
+    return api.get(endpoint(gameId), { suppressToast: true });
+}
+
+export function listMatchmakingActivity<L extends ActivityList>(gameId: string, list: L, after?: string): Promise<ActivityPage<ActivityItemByList[L]>> {
+    const query = new URLSearchParams({ limit: "20" });
+    if (after) query.set("after", after);
+    return api.get(`${endpoint(gameId)}/${list}?${query}`, { suppressToast: true });
+}

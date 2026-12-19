@@ -490,8 +490,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         </div>;
     }
 
-    return <section id="game-matchmaking-modes" className="min-w-0 space-y-5" aria-labelledby="game-matchmaking-title">
-        <h2 id="game-matchmaking-title" className="text-lg font-semibold">{t("matchmaking.title")}</h2>
+    return <section id="game-matchmaking-modes" className="min-w-0 space-y-5" aria-label={t("matchmaking.title")}>
         {error && <p id="game-matchmaking-error" role="alert" className="text-sm text-destructive">{t(error)}</p>}
         {deleted && <p id="game-matchmaking-deleted" role="status" className="text-sm">{t("matchmaking.deleted", { mode: deleted })}</p>}
         {!modes && !error && <p id="game-matchmaking-loading" role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>}

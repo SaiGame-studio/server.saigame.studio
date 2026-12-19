@@ -30,7 +30,6 @@ import { useGameAPIKeys } from "@/hooks/use-game-api-keys";
 import { GameSettingsTab } from "./GameSettingsTab";
 import { GameSteamSettingsCard } from "./GameSteamSettingsCard";
 import { GameGooglePlaySettingsCard } from "./GameGooglePlaySettingsCard";
-import { GameMatchmakingModesCard } from "./GameMatchmakingModesCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const fmt = (n: number) => n.toLocaleString();
 const GAME_DETAIL_TABS = [
@@ -40,7 +39,6 @@ const GAME_DETAIL_TABS = [
     { key: "api-keys", labelKey: "game.apiKeys.title" },
     { key: "steam", labelKey: "steam.title" },
     { key: "google-play", labelKey: "googlePlay.title" },
-    { key: "matchmaking", labelKey: "matchmaking.title" },
     { key: "settings", labelKey: "game.tabSettings" },
 ] as const;
 type GameDetailTab = (typeof GAME_DETAIL_TABS)[number]["key"];
@@ -59,6 +57,12 @@ export default function GameDetailsPage({ params }: {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const tab = parseGameDetailTab(searchParams.get("tab"));
+    // Matchmaking moved from a tab here to its own page; keep old links working.
+    const legacyMatchmakingTab = searchParams.get("tab") === "matchmaking";
+    useEffect(() => {
+        if (legacyMatchmakingTab)
+            router.replace(`/games/${gameId}/matchmaking`);
+    }, [legacyMatchmakingTab, gameId, router]);
     const apiKeys = useGameAPIKeys(gameId, tab === "api-keys");
     const selectTab = (next: string) => {
         router.replace(`${pathname}?tab=${parseGameDetailTab(next)}`, { scroll: false });
@@ -649,9 +653,6 @@ export default function GameDetailsPage({ params }: {
                 </TabsContent>
                 <TabsContent id="game-detail-tab-panel-google-play" value="google-play" className="game-detail-tab-panel">
                     <GameGooglePlaySettingsCard key={game.id} gameId={game.id}/>
-                </TabsContent>
-                <TabsContent id="game-detail-tab-panel-matchmaking" value="matchmaking" className="game-detail-tab-panel">
-                    <GameMatchmakingModesCard key={game.id} gameId={game.id}/>
                 </TabsContent>
             </Tabs>
         </div>);
