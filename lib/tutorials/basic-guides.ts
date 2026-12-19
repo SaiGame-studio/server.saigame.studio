@@ -266,6 +266,31 @@ export const BASIC_GUIDE_ARTICLES: StaticArticle[] = [
         "group": "matchmaking"
     },
     {
+        "slug": "matchmaking-unity",
+        "titleKey": "tutorials.guides.matchmaking-unity",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-pooling",
+        "titleKey": "tutorials.guides.matchmaking-pooling",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-rooms",
+        "titleKey": "tutorials.guides.matchmaking-rooms",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-actions",
+        "titleKey": "tutorials.guides.matchmaking-actions",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-activity",
+        "titleKey": "tutorials.guides.matchmaking-activity",
+        "group": "matchmaking"
+    },
+    {
         "slug": "event-type",
         "titleKey": "tutorials.guides.event-type",
         "group": "analytic"

@@ -4385,7 +4385,12 @@
       "15a-leaderboard": "Leaderboard",
       "leaderboard-admin-page": "Leaderboard Admin Page",
       "leaderboard-for-player": "Leaderboard for Player",
-      "matchmaking-modes": "Set up matchmaking modes",
+      "matchmaking-modes": "Create a matchmaking mode",
+      "matchmaking-unity": "Connect ss-unity and sync players",
+      "matchmaking-pooling": "Pooling for solo players and parties",
+      "matchmaking-rooms": "Create, join and start a room",
+      "matchmaking-actions": "Send moves and finish an HTTP match",
+      "matchmaking-activity": "Monitor activity and troubleshoot matchmaking",
       "event-type": "Event Type",
       "journey-and-node": "Journey and Node"
     },

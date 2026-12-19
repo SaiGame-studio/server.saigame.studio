@@ -4344,7 +4344,12 @@
       "15a-leaderboard": "Leaderboard",
       "leaderboard-admin-page": "Leaderboard Admin Page",
       "leaderboard-for-player": "Leaderboard for Player",
-      "matchmaking-modes": "マッチメイキングモードの設定",
+      "matchmaking-modes": "マッチメイキングモードの作成と設定",
+      "matchmaking-unity": "ss-unity の接続とプレイヤーの同期",
+      "matchmaking-pooling": "Pooling でソロとパーティーをマッチング",
+      "matchmaking-rooms": "ルームの作成・参加・開始",
+      "matchmaking-actions": "HTTP 対戦での操作送信と終了",
+      "matchmaking-activity": "Activity での確認とトラブル対応",
       "event-type": "Event Type",
       "journey-and-node": "Journey and Node"
     },

@@ -4351,7 +4351,12 @@
       "15a-leaderboard": "Leaderboard",
       "leaderboard-admin-page": "Leaderboard Admin Page",
       "leaderboard-for-player": "Leaderboard for Player",
-      "matchmaking-modes": "Thiết lập chế độ ghép trận",
+      "matchmaking-modes": "Tạo và cấu hình chế độ ghép trận",
+      "matchmaking-unity": "Kết nối ss-unity và đồng bộ người chơi",
+      "matchmaking-pooling": "Pooling – Ghép trận đơn và theo nhóm",
+      "matchmaking-rooms": "Room – Tạo, tham gia và bắt đầu phòng",
+      "matchmaking-actions": "Gửi nước đi và kết thúc trận HTTP",
+      "matchmaking-activity": "Theo dõi Activity và xử lý lỗi ghép trận",
       "event-type": "Event Type",
       "journey-and-node": "Journey and Node"
     },
