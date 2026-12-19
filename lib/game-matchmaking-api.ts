@@ -9,6 +9,9 @@ export interface MatchmakingModeSettings {
     /** A player who leaves a match also leaves their party. Off (default) keeps the party together. */
     leave_match_leaves_party: boolean;
     allow_join_in_progress: boolean;
+    /** Gacha packs opened for every winning or losing seat of a completed match; up to 5 enabled packs each. */
+    win_gacha_pack_ids: string[];
+    lose_gacha_pack_ids: string[];
     /** Display name; editable at any time. */
     mode_name: string;
     /** Pool searches are paired by the server; rooms are created and joined by players. */

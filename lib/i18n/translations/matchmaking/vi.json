@@ -196,6 +196,8 @@
     "limit": "Tối đa bằng Số người mỗi đội ở chế độ đối kháng, hoặc Số người chơi tối đa với các chế độ khác. Khi số người mỗi đội hoặc số người chơi giảm, giá trị này tự giảm theo."
   },
   "scenarios": {
+    "tabForming": "Ghép đội",
+    "tabRewards": "Thưởng sau trận",
     "title": "Những gì có thể xảy ra với cài đặt này",
     "note": "Được máy chủ tính bằng chính bộ ghép trận từ cài đặt đã lưu. Nội dung thay đổi mỗi khi bạn đổi một cài đặt.",
     "loading": "Đang tính kết quả…",
@@ -273,7 +275,22 @@
     "roomTeamsNeutralWhy": "Cách chia đội là không chia đội, nên ghế không gắn với đội nào.",
     "roomFullWhy": "Room chứa tối đa Số người chơi tối đa ({players}).",
     "roomCodeOnWhy": "Cho phép mã room đang bật, nên mỗi room mới đều có mã mời.",
-    "roomCodeOffWhy": "Cho phép mã room đang tắt, nên không có mã và mọi mã đều bị từ chối."
+    "roomCodeOffWhy": "Cho phép mã room đang tắt, nên không có mã và mọi mã đều bị từ chối.",
+    "rewardOffTitle": "Thưởng sau trận đang tắt",
+    "rewardOff": "Không mở gacha pack nào khi trận kết thúc.",
+    "rewardOffWhy": "Pack khi thắng và Pack khi thua đều trống. Thêm pack ở mục Thưởng sau trận để thưởng cho người chơi.",
+    "rewardSendTitle": "Game client phải gửi gì",
+    "rewardSend": "Trước khi vote kết thúc, client của mỗi người chơi gửi một match event: event_type \"game_reward\", nội dung là các seat thắng, ví dụ \"{example}\" (Unity: SubmitEvent(\"game_reward\", \"{example}\")). Gửi \"winners-none\" khi không ai thắng. Event phải được gửi khi trận còn đang chạy.",
+    "rewardSendWhy": "Server chỉ đọc event game_reward có key là \"winners-\" theo sau là chữ cái seat, hoặc \"winners-none\". Unity SDK đổi nội dung thành key \"{key}\". Thứ tự chữ cái không quan trọng; có seat không thuộc trận thì event bị bỏ qua.",
+    "rewardGiveTitle": "Mọi người chơi gửi \"{example}\"",
+    "rewardGive": "Seat {winners} mỗi người mở {win} pack thắng. Seat {losers} mỗi người mở {lose} pack thua. Pack vào mailbox hoặc inventory theo cài đặt của từng pack, vài giây sau khi trận kết thúc.",
+    "rewardGiveWhy": "Một kết quả được tính khi quá nửa số seat còn trong trận lúc kết thúc đã gửi nó: {needed}/{players} khi không ai rời trận. Seat có trong kết quả nhận pack thắng, những người còn giữ seat khác nhận pack thua.",
+    "rewardNoneTitle": "Người chơi gửi kết quả khác nhau, hoặc không gửi",
+    "rewardNone": "Không ai nhận pack.",
+    "rewardNoneWhy": "Không kết quả nào được quá nửa số seat còn trong trận gửi ({needed}/{players} khi không ai rời trận), hoặc hai kết quả bằng nhau. Trận bị hủy (mọi người rời, mất kết nối hoặc quá lâu không hoạt động) cũng không có thưởng.",
+    "rewardLeftTitle": "Một người chơi rời trận trước khi kết thúc",
+    "rewardLeft": "Người đó không nhận pack, kể cả khi seat của họ có trong kết quả.",
+    "rewardLeftWhy": "Chỉ người còn giữ seat lúc trận kết thúc mới được thưởng. Kết quả họ gửi trước khi rời vẫn được tính vào số approve, và người vào thay seat trống sẽ được thưởng thay."
   },
   "poolValuesInvalid": "Nhập từ 1 đến {max} giá trị khác nhau, cách nhau bằng dấu phẩy. Mỗi giá trị chỉ gồm chữ thường, chữ số, _ . hoặc - (tối đa 32 ký tự).",
   "regionHelp": {
@@ -315,6 +332,26 @@
     "room": "Room đang chơi còn chỗ vẫn hiện trong danh sách room và nhận mã room. Người vào sẽ vào room và nhận ngay một ghế trống.",
     "seatsTitle": "Ghế nào",
     "seats": "Ghế của người đã rời trận hoặc mất kết nối, và ghế chưa có ai vì trận bắt đầu khi chưa đủ người. Người đã rời trận này không thể quay lại."
+  },
+  "rewards": "Thưởng sau trận",
+  "rewardWinPacks": "Pack khi thắng",
+  "rewardLosePacks": "Pack khi thua",
+  "rewardNoPacks": "Không thưởng",
+  "rewardAddPack": "Thêm gacha pack",
+  "rewardRemovePack": "Bỏ {pack}",
+  "rewardPackLimit": "Tối đa {max} pack",
+  "rewardPacksLoadFailed": "Không tải được danh sách gacha pack.",
+  "rewardPackInvalid": "Mỗi danh sách nhận tối đa 5 gacha pack khác nhau, đang bật, của game này.",
+  "rewardHelp": {
+    "note": "Các gacha pack mỗi người chơi được mở khi một trận của mode này kết thúc. Trận đang chạy giữ các pack lúc bắt đầu.",
+    "eventTitle": "Game gửi gì",
+    "event": "Trước khi vote kết thúc, mỗi người chơi gửi một match event loại game_reward liệt kê các seat thắng, ví dụ winners-AC, hoặc winners-none khi không ai thắng. Trong Unity: SubmitEvent(\"game_reward\", \"winners-AC\").",
+    "resultTitle": "Kết quả nào được tính",
+    "result": "Kết quả được nhiều seat gửi nhất sẽ thắng nếu số seat đó quá nửa số seat còn trong trận lúc kết thúc. Hòa, hoặc trận bị hủy, thì không có thưởng.",
+    "packsTitle": "Ai nhận gì",
+    "packs": "Mỗi người còn giữ seat lúc kết thúc được mở mọi pack thắng nếu seat của họ có trong kết quả, ngược lại mở mọi pack thua. Người đã rời trận không nhận gì. Pack vào mailbox hoặc inventory theo cài đặt của từng pack.",
+    "limitTitle": "Tối đa 16 người",
+    "limit": "Thưởng này hỗ trợ trận tối đa 16 người. Trận lớn hơn, nếu sau này có, phải phát thưởng qua Lua script."
   },
   "activity": {
     "tabModes": "Chế độ",
@@ -359,6 +396,11 @@
     "eventType": "Loại",
     "eventData": "Dữ liệu",
     "proposedBy": "Người đề xuất",
-    "approvedBy": "Các ghế đã gửi"
+    "approvedBy": "Các ghế đã gửi",
+    "reward": "Thưởng",
+    "reward_pending": "Đang chờ",
+    "reward_done": "Đã phát",
+    "reward_none": "Không có",
+    "reward_failed": "Lỗi"
   }
 }

@@ -55,7 +55,7 @@ export function buildScenarios(mode: MatchmakingMode, results: SimulationResults
         wait: mode.max_wait_seconds / 60, grace: mode.reconnect_grace_seconds / 60 };
     const setup = mode.team_setup === "versus" ? "Versus" : mode.team_setup === "coop" ? "Coop" : "Neutral";
     const out: MatchScenario[] = [];
-    const add = (key: string, why: string, params: Record<string, number> = {}, teams?: SimulatedTeamResult[] | null) =>
+    const add = (key: string, why: string, params: Record<string, string | number> = {}, teams?: SimulatedTeamResult[] | null) =>
         out.push({ key, why, params: { ...base, ...params }, teams });
     if (mode.matching_style === "room") {
         add("roomStart", "roomStartWhy");
@@ -96,5 +96,35 @@ export function buildScenarios(mode: MatchmakingMode, results: SimulationResults
         add("partyFull", "partyFullWhy", { next: party + 1 });
     }
     add(reconnectKey(mode), `${reconnectKey(mode)}Why`);
+    return out;
+}
+
+/** Seat letters A, B, C… of a match with this many players. */
+const seatLetters = (players: number) => Array.from({ length: players }, (_, i) => String.fromCharCode(65 + i));
+
+/**
+ * Match reward scenarios: what the game client sends and who opens the win or lose packs.
+ * The example result is team A in versus (seats dealt A, B, A, B…), everyone in co-op and seat A without teams.
+ */
+export function buildRewardScenarios(mode: MatchmakingMode): MatchScenario[] {
+    const { teamCount } = teamShape(mode);
+    const out: MatchScenario[] = [];
+    const add = (key: string, why: string, params: Record<string, string | number> = {}) => out.push({ key, why, params });
+    const win = mode.win_gacha_pack_ids?.length ?? 0;
+    const lose = mode.lose_gacha_pack_ids?.length ?? 0;
+    if (win === 0 && lose === 0) {
+        add("rewardOff", "rewardOffWhy");
+        return out;
+    }
+    const seats = seatLetters(mode.player_count ?? 2);
+    const winners = mode.team_setup === "versus" ? seats.filter((_, i) => i % teamCount === 0)
+        : mode.team_setup === "coop" ? seats : seats.slice(0, 1);
+    const example = `winners-${winners.join("")}`;
+    const losers = seats.filter(seat => !winners.includes(seat)).join(", ") || "—";
+    const needed = Math.floor(seats.length / 2) + 1;
+    add("rewardSend", "rewardSendWhy", { example, key: example.toLowerCase() });
+    add("rewardGive", "rewardGiveWhy", { example, winners: winners.join(", "), losers, win, lose, needed, players: seats.length });
+    add("rewardNone", "rewardNoneWhy", { needed, players: seats.length });
+    add("rewardLeft", "rewardLeftWhy");
     return out;
 }

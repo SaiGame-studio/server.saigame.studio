@@ -196,6 +196,8 @@
     "limit": "At most Players per team in versus, or Max Players otherwise. A smaller team or player count lowers it automatically."
   },
   "scenarios": {
+    "tabForming": "Team forming",
+    "tabRewards": "Match reward",
     "title": "What can happen with these settings",
     "note": "Worked out by the server's matcher from the saved settings. It changes whenever you change a setting.",
     "loading": "Working out the results…",
@@ -273,7 +275,22 @@
     "roomTeamsNeutralWhy": "Team setup is no teams, so seats carry no team.",
     "roomFullWhy": "A room holds at most Max Players ({players}).",
     "roomCodeOnWhy": "Allow room code is on, so every new room gets an invite code.",
-    "roomCodeOffWhy": "Allow room code is off, so no code is given and codes are refused."
+    "roomCodeOffWhy": "Allow room code is off, so no code is given and codes are refused.",
+    "rewardOffTitle": "Match rewards are off",
+    "rewardOff": "No gacha pack is opened when a match completes.",
+    "rewardOffWhy": "Win packs and Lose packs are both empty. Add a pack under Match rewards to reward players.",
+    "rewardSendTitle": "What the game client must send",
+    "rewardSend": "Before voting to finish, every player's client sends one match event: event_type \"game_reward\" and the winning seats as content, for example \"{example}\" (Unity: SubmitEvent(\"game_reward\", \"{example}\")). Send \"winners-none\" when nobody won. The event must be sent while the match is still running.",
+    "rewardSendWhy": "The server only reads game_reward events whose key is \"winners-\" followed by seat letters, or \"winners-none\". The Unity SDK turns the content into the key \"{key}\". Letter order does not matter, and seats the match never had make the event ignored.",
+    "rewardGiveTitle": "Every player sends \"{example}\"",
+    "rewardGive": "Seats {winners} each open {win} win pack(s). Seats {losers} each open {lose} lose pack(s). Packs arrive in the mailbox or inventory, as each pack is set up, a few seconds after the match completes.",
+    "rewardGiveWhy": "A result counts when more than half the seats still in the match at the end sent it: {needed} of {players} when nobody left. Seats in the result get the win packs, every other seated player gets the lose packs.",
+    "rewardNoneTitle": "Players send different results, or none",
+    "rewardNone": "Nobody gets a pack.",
+    "rewardNoneWhy": "No result was sent by more than half the seats still in the match ({needed} of {players} when nobody left), or two results tie. An aborted match (everyone left, disconnected or idle) also gives no rewards.",
+    "rewardLeftTitle": "A player leaves before the end",
+    "rewardLeft": "That player gets no pack, even if their seat is in the result.",
+    "rewardLeftWhy": "Only players still holding a seat when the match completes are rewarded. A result they sent before leaving still counts toward the approvals, and a player who took a freed seat is rewarded instead."
   },
   "poolValuesInvalid": "Enter 1 to {max} different values separated by commas. Each value uses only lowercase letters, digits, _ . or - (up to 32 characters).",
   "regionHelp": {
@@ -315,6 +332,26 @@
     "room": "Running rooms with a free place stay in the room list and accept their room code. A joining player enters the room and takes an empty seat at once.",
     "seatsTitle": "Which seats",
     "seats": "Seats freed by players who left or lost their connection, and seats never filled because the match started short. A player who already left this match cannot come back to it."
+  },
+  "rewards": "Match rewards",
+  "rewardWinPacks": "Win packs",
+  "rewardLosePacks": "Lose packs",
+  "rewardNoPacks": "No reward",
+  "rewardAddPack": "Add a gacha pack",
+  "rewardRemovePack": "Remove {pack}",
+  "rewardPackLimit": "Up to {max} packs",
+  "rewardPacksLoadFailed": "Could not load the gacha packs.",
+  "rewardPackInvalid": "Each list takes up to 5 different enabled gacha packs of this game.",
+  "rewardHelp": {
+    "note": "Gacha packs every player opens when a match of this mode completes. A running match keeps the packs it started with.",
+    "eventTitle": "What the game sends",
+    "event": "Before voting to finish, every player sends one match event of type game_reward listing the winning seats, for example winners-AC, or winners-none when nobody won. In Unity: SubmitEvent(\"game_reward\", \"winners-AC\").",
+    "resultTitle": "Which result counts",
+    "result": "The result sent by the most seats wins when they are more than half the seats still in the match at the end. A tie, or an aborted match, gives no rewards.",
+    "packsTitle": "Who gets what",
+    "packs": "Every player still seated at the end opens each win pack if their seat is in the result, otherwise each lose pack. Players who left get nothing. Packs go to the mailbox or inventory as each pack is set up.",
+    "limitTitle": "Up to 16 players",
+    "limit": "These rewards support matches of up to 16 players. Larger matches, if supported later, must give rewards through Lua scripts."
   },
   "activity": {
     "tabModes": "Modes",
@@ -359,6 +396,11 @@
     "eventType": "Type",
     "eventData": "Data",
     "proposedBy": "Proposed by",
-    "approvedBy": "Sent by seats"
+    "approvedBy": "Sent by seats",
+    "reward": "Rewards",
+    "reward_pending": "Pending",
+    "reward_done": "Given",
+    "reward_none": "None",
+    "reward_failed": "Failed"
   }
 }

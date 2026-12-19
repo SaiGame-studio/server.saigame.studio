@@ -45,6 +45,7 @@ const finishedColumns: Column<FinishedMatch>[] = [
     { key: "matchId", cell: (m) => idCell(`game-matchmaking-activity-finished-id-${m.match_id}`, m.match_id) },
     { key: "mode", cell: (m) => `${m.mode_key} v${m.rules_version}` },
     { key: "result", cell: (m, c) => `${c.tr(m.state === "completed" ? "stateCompleted" : "stateAborted")} (${m.close_reason || "—"})` },
+    { key: "reward", cell: (m, c) => m.reward_state ? c.tr(`reward_${m.reward_state}`) : "—" },
     { key: "players", cell: (m) => m.player_count },
     { key: "private", cell: (m, c) => yesNo(m.is_private, c) },
     { key: "region", cell: (m) => `${m.gameplay_region} / ${m.build_group}` },

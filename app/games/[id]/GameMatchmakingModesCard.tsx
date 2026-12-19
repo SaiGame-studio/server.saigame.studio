@@ -6,6 +6,7 @@ import { InlineEditField } from "./InlineEditField";
 import { GameMatchmakingScenarios } from "./GameMatchmakingScenarios";
 import { GameMatchmakingPoolValues, type PoolValueField } from "./GameMatchmakingPoolValues";
 import { GameMatchmakingCheckboxRow } from "./GameMatchmakingCheckboxRow";
+import { GameMatchmakingRewardPacks, type RewardPackField } from "./GameMatchmakingRewardPacks";
 import { CopyButton } from "@/components/CopyButton";
 import { ApiError } from "@/lib/api-client";
 import { Switch } from "@/components/ui/switch";
@@ -230,7 +231,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         return persist(mode, field, next);
     }
 
-    async function persist(mode: MatchmakingMode, field: Field | Toggle | PoolValueField | "matching_style" | "allow_room_code" | "leave_match_leaves_party" | "allow_join_in_progress",
+    async function persist(mode: MatchmakingMode, field: Field | Toggle | PoolValueField | RewardPackField | "matching_style" | "allow_room_code" | "leave_match_leaves_party" | "allow_join_in_progress",
         next: boolean | number | string | string[]) {
         if (saving || creating) return false;
         setError(null);
@@ -264,7 +265,8 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             return true;
         } catch (err) {
             const code = err instanceof ApiError ? err.data?.message_code : undefined;
-            setFieldError(t(code === "MATCHMAKING_MODE_CONFLICT" ? "matchmaking.conflict" : "matchmaking.saveFailed"));
+            setFieldError(t(code === "MATCHMAKING_MODE_CONFLICT" ? "matchmaking.conflict"
+                : code === "MATCHMAKING_REWARD_PACK_INVALID" ? "matchmaking.rewardPackInvalid" : "matchmaking.saveFailed"));
             return false;
         } finally {
             setSaving(false);
@@ -336,6 +338,10 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         build_groups: {
             note: "matchmaking.buildGroupHelp.note",
             items: ["pick", "match", "release"].map(key => [key, `matchmaking.buildGroupHelp.${key}Title`, `matchmaking.buildGroupHelp.${key}`]),
+        },
+        rewards: {
+            note: "matchmaking.rewardHelp.note",
+            items: ["event", "result", "packs", "limit"].map(key => [key, `matchmaking.rewardHelp.${key}Title`, `matchmaking.rewardHelp.${key}`]),
         },
         game_rule: {
             note: "matchmaking.ruleScope",
@@ -606,6 +612,9 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                         disabled={creating || saving || deleting || !!editing}
                         onChange={checked => void persist(selectedMode, "allow_room_code", checked)}/>}
                 </div>
+                <GameMatchmakingRewardPacks gameId={gameId} mode={selectedMode} disabled={creating || saving || deleting || !!editing}
+                    save={(field, ids) => persist(selectedMode, field, ids)}
+                    help={fieldHelp("game-matchmaking-rewards", t("matchmaking.rewards"), "rewards")}/>
             </div>
             <AlertDialog open={!!pendingStyle} onOpenChange={open => { if (!open) setPendingStyle(null); }}>
                 <AlertDialogContent id="game-matchmaking-style-dialog">

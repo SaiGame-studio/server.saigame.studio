@@ -53,6 +53,8 @@ export interface FinishedMatch {
     state: "completed" | "aborted";
     /** Why it closed, for example mutual_finish, all_left or idle_timeout. */
     close_reason: string;
+    /** Completed matches: pending, done, none or failed. Empty for aborted matches. */
+    reward_state: "" | "pending" | "done" | "none" | "failed";
     created_at: string;
     closed_at: string | null;
 }
