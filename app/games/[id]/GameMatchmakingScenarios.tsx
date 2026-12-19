@@ -1,20 +1,38 @@
 "use client";
 
-import type { MatchmakingMode } from "@/lib/game-matchmaking-api";
-import { buildScenarios, type SimulatedTeam } from "@/lib/matchmaking-scenarios";
+import { useEffect, useState } from "react";
+import { simulateMatchmakingMode, type MatchmakingMode, type SimulatedTeamResult } from "@/lib/game-matchmaking-api";
+import { buildScenarios, caseKey, scenarioCases, type SimulationResults } from "@/lib/matchmaking-scenarios";
 import { useTranslation } from "@/lib/i18n/use-translation";
 
-/** What can happen with the saved settings of one mode; recomputed whenever the mode changes. */
-export function GameMatchmakingScenarios({ mode }: { mode: MatchmakingMode }) {
+/** What can happen with the saved settings of one mode; the server simulates the matches again for each saved version. */
+export function GameMatchmakingScenarios({ gameId, mode }: { gameId: string; mode: MatchmakingMode }) {
     const { t } = useTranslation();
-    const scenarios = buildScenarios(mode);
+    const version = `${mode.mode_key}:${mode.rules_version}`;
+    const [simulation, setSimulation] = useState<{ version: string; results: SimulationResults | null }>({ version: "", results: null });
 
-    function teamsText(teams: SimulatedTeam[]) {
+    useEffect(() => {
+        let cancelled = false;
+        const cases = scenarioCases(mode);
+        const done = (results: SimulationResults | null) => { if (!cancelled) setSimulation({ version, results }); };
+        if (cases.length === 0) done(new Map());
+        else simulateMatchmakingMode(gameId, mode.mode_key, cases)
+            .then(results => done(new Map(cases.map((sizes, i) => [caseKey(sizes), results[i] ?? null]))))
+            .catch(() => done(null));
+        return () => { cancelled = true; };
+        // The saved version identifies the settings; mode is a new object on every list refresh.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [gameId, version]);
+
+    const loaded = simulation.version === version;
+    const scenarios = loaded && simulation.results ? buildScenarios(mode, simulation.results) : [];
+
+    function teamsText(teams: SimulatedTeamResult[]) {
         return teams.filter(team => team.players > 0).map(team => {
             const base = team.label
                 ? t("matchmaking.scenarios.team", { team: team.label, count: team.players })
                 : t("matchmaking.scenarios.noTeam", { count: team.players });
-            return team.partyPlayers > 0 ? `${base} ${t("matchmaking.scenarios.withParty", { count: team.partyPlayers })}` : base;
+            return team.party_players > 0 ? `${base} ${t("matchmaking.scenarios.withParty", { count: team.party_players })}` : base;
         }).join(" · ");
     }
 
@@ -23,6 +41,12 @@ export function GameMatchmakingScenarios({ mode }: { mode: MatchmakingMode }) {
             <h3 id="game-matchmaking-scenarios-title" className="text-base font-semibold">{t("matchmaking.scenarios.title")}</h3>
             <p id="game-matchmaking-scenarios-note" className="text-sm text-muted-foreground">{t("matchmaking.scenarios.note")}</p>
         </div>
+        {!loaded && <p id="game-matchmaking-scenarios-loading" className="text-sm text-muted-foreground" role="status">
+            {t("matchmaking.scenarios.loading")}
+        </p>}
+        {loaded && !simulation.results && <p id="game-matchmaking-scenarios-error" className="text-sm text-destructive" role="alert">
+            {t("matchmaking.scenarios.loadFailed")}
+        </p>}
         <ul id="game-matchmaking-scenarios-list" className="divide-y text-sm">
             {scenarios.map(scenario => <li id={`game-matchmaking-scenario-${scenario.key}`} key={scenario.key} className="space-y-1 py-3">
                 <p id={`game-matchmaking-scenario-${scenario.key}-title`} className="font-medium">

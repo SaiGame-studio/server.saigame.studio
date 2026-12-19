@@ -15,7 +15,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
     AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { createTwoPlayerMode, deleteMatchmakingMode, listMatchmakingModes, saveMatchmakingMode, type MatchmakingMode } from "@/lib/game-matchmaking-api";
+import { createTwoPlayerMode, deleteMatchmakingMode, listMatchmakingModes, saveMatchmakingMode, type MatchmakingMode, type MatchmakingModeSettings } from "@/lib/game-matchmaking-api";
 import { useTranslation } from "@/lib/i18n/use-translation";
 import { useToast } from "@/hooks/use-toast";
 
@@ -84,24 +84,14 @@ function versusTeamCounts(players: number) {
     return Array.from({ length: players - 1 }, (_, i) => i + 2).filter(count => players % count === 0);
 }
 
-function numberRange(mode: MatchmakingMode, field: Field): [number, number] | null {
-    if (mode.client_transport === "http") {
-        // HTTP matches start once this many players are ready, up to the player count.
-        if (field === "min_players_to_start") return [1, mode.player_count ?? 2];
-        // A party plays in one team: up to the team size in versus, otherwise up to the player count.
-        if (field === "max_party_size") {
-            const players = mode.player_count ?? 2;
-            return [1, mode.team_setup === "versus" && mode.team_count > 0 ? players / mode.team_count : players];
-        }
-        return null;
+function numberRange(mode: MatchmakingModeSettings, field: Field): [number, number] | null {
+    // Matches start once this many players are ready, up to the player count.
+    if (field === "min_players_to_start") return [1, mode.player_count ?? 2];
+    // A party plays in one team: up to the team size in versus, otherwise up to the player count.
+    if (field === "max_party_size") {
+        const players = mode.player_count ?? 2;
+        return [1, mode.team_setup === "versus" && mode.team_count > 0 ? players / mode.team_count : players];
     }
-    const seats = Math.max(mode.private_max_players, mode.min_players_to_start);
-    if (field === "team_count") return [Math.ceil(seats / mode.team_size), 4];
-    if (field === "team_size") {
-        const min = Math.max(mode.max_party_size, Math.ceil(seats / mode.team_count));
-        return [min, mode.public_enabled && !mode.solo_fill ? mode.max_party_size : 8];
-    }
-    if (field === "min_players_to_start") return [1, mode.team_count * mode.team_size];
     return null;
 }
 
@@ -256,15 +246,10 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             const { mode_key, studio_id, game_id, is_current, rules_version, created_at, ...settings } = latest;
             const updated = { ...settings, [field]: next };
             if (field === "player_count") {
-                // A room holds up to the player count; the start threshold cannot exceed it.
-                const count = Number(next);
-                const start = Math.min(updated.min_players_to_start, count);
-                Object.assign(updated, { private_max_players: count, private_min_players: start, min_players_to_start: start });
+                // The start threshold cannot exceed the player count.
+                updated.min_players_to_start = Math.min(updated.min_players_to_start, Number(next));
             }
-            if (field === "min_players_to_start" && updated.client_transport === "http") {
-                updated.private_min_players = Number(next);
-            }
-            if (updated.client_transport === "http" && updated.team_setup === "versus" &&
+            if (updated.team_setup === "versus" &&
                 !versusTeamCounts(updated.player_count ?? 2).includes(updated.team_count)) {
                 updated.team_count = 2;
             }
@@ -426,13 +411,13 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         // Rooms have no queue, so the search limit and the largest party only apply to pooling.
         if ((field === "max_wait_seconds" || field === "max_party_size") && mode.matching_style === "room") return null;
         if (field === "player_count" || field === "team_setup") {
-            if (mode.client_transport !== "http" || value == null) return null;
+            if (value == null) return null;
         }
         // Team sizes follow the saved player count: co-op puts everyone on one team, versus splits them evenly.
         const players = mode.player_count ?? 2;
         const versusTeams = mode.team_setup === "versus" ? mode.team_count : 2;
         const teamSizes = { coopSize: players, versusTeams, versusSize: players / versusTeams };
-        const teamChoice = field === "team_count" && mode.client_transport === "http" && mode.team_setup === "versus";
+        const teamChoice = field === "team_count" && mode.team_setup === "versus";
         const display = field === "team_setup" ? t(`matchmaking.${value}`, teamSizes)
             : field === "reconnect_grace_seconds" ? t("matchmaking.minutesValue", { minutes: (value as number) / 60 })
             : field === "max_wait_seconds" ? searchLimitLabel(value as number)
@@ -479,7 +464,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
         return <div id={`${id}-row`} key={field} className={`min-w-0 [&_.inline-edit-field-editor-inputs]:flex-initial ${editing && !active ? "[&_.inline-edit-field-view_button]:invisible" : ""}`}>
             <InlineEditField id={id} label={label} display={display}
                 labelAddon={field === "team_setup" || field === "game_rule" || field === "match_controller" || field === "max_wait_seconds" || field === "max_party_size" ||
-                    ((field === "min_players_to_start" || field === "reconnect_grace_seconds") && mode.client_transport === "http")
+                    field === "min_players_to_start" || field === "reconnect_grace_seconds"
                     ? fieldHelp(id, label, field) : undefined} disabled={creating || saving || !!editing}
                 onEdit={() => { setEditing(field); change(String(value)); setError(null); }}
                 onCancel={() => { setEditing(null); setFieldError(""); }}
@@ -596,7 +581,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                         </div>
                     </div>
                 </div>
-                {summaryFields.map(({ field, label }) => field === "reconnect_grace_seconds" && selectedMode.client_transport === "http"
+                {summaryFields.map(({ field, label }) => field === "reconnect_grace_seconds"
                     ? [renderDisconnectAfter(), renderField(selectedMode, field, t(`matchmaking.${label}`))]
                     : renderField(selectedMode, field, t(`matchmaking.${label}`)))}
                 {/* Only the pool queue matches by region and build group; rooms are joined directly. */}
@@ -671,6 +656,6 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
                 </AlertDialog>
             </div>
         </section>}
-        {selectedMode && <GameMatchmakingScenarios mode={selectedMode}/>}
+        {selectedMode && <GameMatchmakingScenarios gameId={gameId} mode={selectedMode}/>}
     </section>;
 }

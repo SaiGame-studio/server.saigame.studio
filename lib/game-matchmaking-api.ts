@@ -1,8 +1,5 @@
 import { api } from "@/lib/api-client";
 
-export const ROOM_SETTING_KEYS = ["max_players", "allow_short_handed", "min_players_to_start", "reconnect_grace_seconds"] as const;
-export type RoomSettingKey = (typeof ROOM_SETTING_KEYS)[number];
-
 export interface MatchmakingModeSettings {
     game_rule: "turn_based" | "client_defined";
     client_transport: "http";
@@ -26,16 +23,11 @@ export interface MatchmakingModeSettings {
     min_party_size: number;
     max_party_size: number;
     solo_fill: boolean;
-    private_min_players: number;
-    private_max_players: number;
-    allow_short_handed: boolean;
     min_players_to_start: number;
     reconnect_grace_seconds: number;
     max_wait_seconds: number;
     regions: string[];
     build_groups: string[];
-    player_room_settings_enabled: boolean;
-    player_overridable: RoomSettingKey[];
 }
 
 export interface MatchmakingMode extends MatchmakingModeSettings {
@@ -68,4 +60,23 @@ export function deleteMatchmakingMode(gameId: string, modeKey: string): Promise<
 /** Creates a 2-player mode. The server slugs mode_key from the name (adding _2, _3, ... when taken). */
 export function createTwoPlayerMode(gameId: string, nonce: string, name: string): Promise<MatchmakingMode> {
     return api.post(`${endpoint(gameId)}?include_metadata=true`, { preset: "two_player", nonce, name }, { suppressToast: true });
+}
+
+/** One team of a simulated match; label is null when the mode has no teams. */
+export interface SimulatedTeamResult {
+    label: string | null;
+    players: number;
+    /** Indexes, in the case, of the tickets seated in this team. */
+    tickets: number[];
+    /** Players who came in a party of more than one. */
+    party_players: number;
+}
+
+/**
+ * Runs the server's matcher on fake queues for the saved mode. Each case lists party sizes, oldest first;
+ * its result is the teams of the match one pass would start, or null when none starts.
+ */
+export async function simulateMatchmakingMode(gameId: string, modeKey: string, cases: number[][]): Promise<(SimulatedTeamResult[] | null)[]> {
+    const data = await api.post(`${endpoint(gameId)}/${encodeURIComponent(modeKey)}/simulate`, { cases }, { suppressToast: true });
+    return data.results ?? [];
 }
