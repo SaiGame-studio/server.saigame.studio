@@ -21,13 +21,14 @@ const summaryStats = [
     { key: "rooms", label: "rooms" },
 ] as const;
 
-const listCount: Record<ActivityList, keyof MatchmakingActivitySummary> = {
+// Finished matches have no live count: they grow without limit.
+const listCount: Partial<Record<ActivityList, keyof MatchmakingActivitySummary>> = {
     searches: "queued_searches",
     matches: "running_matches",
     rooms: "rooms",
 };
 
-/** Live queue, matches and rooms of one game. The selected list is kept in the `list` query parameter. */
+/** Live queue, matches and rooms of one game, and its finished matches. The selected list is kept in the `list` query parameter. */
 export function MatchmakingActivityTab({ gameId }: { gameId: string }) {
     const { t } = useTranslation();
     const tr = (key: string) => t(`matchmaking.activity.${key}`);
@@ -86,7 +87,7 @@ export function MatchmakingActivityTab({ gameId }: { gameId: string }) {
         <Tabs id="game-matchmaking-activity-tabs" value={list} onValueChange={selectList}>
             <TabsList id="game-matchmaking-activity-tab-list" className="h-auto max-w-full flex-wrap justify-start">
                 {activityLists.map((key) => <TabsTrigger id={`game-matchmaking-activity-tab-${key}`} key={key} value={key}>
-                    {tr(key)}{summary ? ` (${summary[listCount[key]].toLocaleString()})` : ""}
+                    {tr(key)}{summary && listCount[key] ? ` (${summary[listCount[key]].toLocaleString()})` : ""}
                 </TabsTrigger>)}
             </TabsList>
         </Tabs>

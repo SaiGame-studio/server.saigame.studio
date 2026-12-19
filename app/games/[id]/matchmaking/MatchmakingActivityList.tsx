@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/CopyButton";
-import { listMatchmakingActivity, type ActivityItemByList, type ActivityList, type LiveMatch, type LiveRoom, type QueuedSearch } from "@/lib/game-matchmaking-activity-api";
+import { listMatchmakingActivity, type ActivityItemByList, type ActivityList, type FinishedMatch, type LiveMatch, type LiveRoom, type QueuedSearch } from "@/lib/game-matchmaking-activity-api";
 import { useTranslation } from "@/lib/i18n/use-translation";
-import { MatchEventsDialog } from "./MatchEventsDialog";
+import { MatchEventsPanel } from "./MatchEventsPanel";
 
 interface Column<T> {
     key: string;
@@ -16,7 +17,6 @@ interface CellContext {
     tr: (key: string) => string;
     t: (key: string) => string;
     time: (value: string) => string;
-    gameId: string;
 }
 
 const idCell = (elementId: string, id: string) => <span id={elementId} className="inline-flex items-center gap-1 font-mono text-xs">{id}<CopyButton id={`${elementId}-copy`} text={id}/></span>;
@@ -38,7 +38,16 @@ const matchColumns: Column<LiveMatch>[] = [
     { key: "players", cell: (m) => `${m.players} / ${m.player_count}` },
     { key: "private", cell: (m, c) => yesNo(m.is_private, c) },
     { key: "region", cell: (m) => `${m.gameplay_region} / ${m.build_group}` },
-    { key: "events", cell: (m, c) => <MatchEventsDialog gameId={c.gameId} matchId={m.match_id}/> },
+];
+
+const finishedColumns: Column<FinishedMatch>[] = [
+    { key: "closedAt", cell: (m, c) => m.closed_at ? c.time(m.closed_at) : "—" },
+    { key: "matchId", cell: (m) => idCell(`game-matchmaking-activity-finished-id-${m.match_id}`, m.match_id) },
+    { key: "mode", cell: (m) => `${m.mode_key} v${m.rules_version}` },
+    { key: "result", cell: (m, c) => `${c.tr(m.state === "completed" ? "stateCompleted" : "stateAborted")} (${m.close_reason || "—"})` },
+    { key: "players", cell: (m) => m.player_count },
+    { key: "private", cell: (m, c) => yesNo(m.is_private, c) },
+    { key: "region", cell: (m) => `${m.gameplay_region} / ${m.build_group}` },
 ];
 
 const roomColumns: Column<LiveRoom>[] = [
@@ -55,7 +64,11 @@ const config: { [L in ActivityList]: { columns: Column<ActivityItemByList[L]>[];
     searches: { columns: searchColumns, idOf: (s) => s.ticket_id },
     matches: { columns: matchColumns, idOf: (m) => m.match_id },
     rooms: { columns: roomColumns, idOf: (r) => r.room_id },
+    finished: { columns: finishedColumns, idOf: (m) => m.match_id },
 };
+
+// Lists whose rows expand to show the match events.
+const expandable: ReadonlySet<ActivityList> = new Set<ActivityList>(["matches", "finished"]);
 
 const kebab = (value: string) => value.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
@@ -68,6 +81,7 @@ export function MatchmakingActivityList<L extends ActivityList>({ gameId, list, 
     const [cursor, setCursor] = useState<string>();
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
+    const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
     const generation = useRef(0);
     const load = useCallback(async (after?: string) => {
         const current = ++generation.current;
@@ -85,11 +99,17 @@ export function MatchmakingActivityList<L extends ActivityList>({ gameId, list, 
         } finally { if (current === generation.current) setLoading(false); }
     }, [gameId, list, idOf]);
     useEffect(() => {
-        setItems([]); setCursor(undefined); void load();
+        setItems([]); setCursor(undefined); setExpanded(new Set()); void load();
         return () => { generation.current++; };
     }, [load, revision]);
-    const ctx: CellContext = { tr, t, time: (value) => new Date(value).toLocaleString(locale), gameId };
+    const ctx: CellContext = { tr, t, time: (value) => new Date(value).toLocaleString(locale) };
     const prefix = `game-matchmaking-activity-${list}`;
+    const canExpand = expandable.has(list);
+    const toggle = (id: string) => setExpanded((previous) => {
+        const next = new Set(previous);
+        if (next.has(id)) next.delete(id); else next.add(id);
+        return next;
+    });
     return <div id={prefix} className="space-y-3">
         {failed && <p id={`${prefix}-error`} role="alert" className="text-sm text-destructive">{tr("loadFailed")}</p>}
         {failed && <Button id={`${prefix}-retry`} variant="outline" disabled={loading} onClick={() => void load()}>{t("common.retry")}</Button>}
@@ -98,13 +118,28 @@ export function MatchmakingActivityList<L extends ActivityList>({ gameId, list, 
         {items.length > 0 && <div id={`${prefix}-wrapper`} className="overflow-x-auto rounded-md border">
             <table id={`${prefix}-table`} className="w-full text-sm">
                 <thead id={`${prefix}-head`} className="bg-muted/50 text-left"><tr id={`${prefix}-heading-row`}>
+                    {canExpand && <th id={`${prefix}-column-expand`} className="w-10 px-3 py-3"><span id={`${prefix}-column-expand-label`} className="sr-only">{tr("events")}</span></th>}
                     {columns.map((column) => <th id={`${prefix}-column-${kebab(column.key)}`} key={column.key} className="whitespace-nowrap px-3 py-3 font-medium">{tr(column.key)}</th>)}
                 </tr></thead>
                 <tbody id={`${prefix}-body`}>{items.map((item) => {
                     const id = idOf(item);
-                    return <tr id={`${prefix}-row-${id}`} key={id} className="border-t align-top">
-                        {columns.map((column) => <td id={`${prefix}-${kebab(column.key)}-${id}`} key={column.key} className="whitespace-nowrap px-3 py-3">{column.cell(item, ctx)}</td>)}
-                    </tr>;
+                    const open = expanded.has(id);
+                    return <Fragment key={id}>
+                        <tr id={`${prefix}-row-${id}`} className="border-t align-top">
+                            {canExpand && <td id={`${prefix}-expand-${id}`} className="px-3 py-2">
+                                <Button id={`${prefix}-expand-button-${id}`} variant="ghost" size="icon" className="h-8 w-8" aria-expanded={open}
+                                    aria-label={tr(open ? "hideEvents" : "showEvents")} onClick={() => toggle(id)}>
+                                    {open ? <ChevronDown id={`${prefix}-expand-icon-${id}`} className="h-4 w-4"/> : <ChevronRight id={`${prefix}-expand-icon-${id}`} className="h-4 w-4"/>}
+                                </Button>
+                            </td>}
+                            {columns.map((column) => <td id={`${prefix}-${kebab(column.key)}-${id}`} key={column.key} className="whitespace-nowrap px-3 py-3">{column.cell(item, ctx)}</td>)}
+                        </tr>
+                        {open && <tr id={`${prefix}-events-row-${id}`} className="bg-muted/20">
+                            <td id={`${prefix}-events-cell-${id}`} colSpan={columns.length + 1} className="px-3 pb-4 pt-1">
+                                <MatchEventsPanel gameId={gameId} matchId={id}/>
+                            </td>
+                        </tr>}
+                    </Fragment>;
                 })}</tbody>
             </table>
         </div>}

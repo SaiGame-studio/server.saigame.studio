@@ -39,6 +39,24 @@ export interface LiveMatch {
     created_at: string;
 }
 
+/** One completed or aborted match. */
+export interface FinishedMatch {
+    match_id: string;
+    mode_key: string;
+    rules_version: number;
+    game_rule: string;
+    team_setup: string;
+    player_count: number;
+    is_private: boolean;
+    gameplay_region: string;
+    build_group: string;
+    state: "completed" | "aborted";
+    /** Why it closed, for example mutual_finish, all_left or idle_timeout. */
+    close_reason: string;
+    created_at: string;
+    closed_at: string | null;
+}
+
 export interface LiveRoom {
     room_id: string;
     mode_key: string;
@@ -57,14 +75,22 @@ export interface ActivityPage<T> {
     next_cursor: string | null;
 }
 
-export const activityLists = ["searches", "matches", "rooms"] as const;
+export const activityLists = ["searches", "rooms", "matches", "finished"] as const;
 export type ActivityList = (typeof activityLists)[number];
 
 export interface ActivityItemByList {
     searches: QueuedSearch;
     matches: LiveMatch;
     rooms: LiveRoom;
+    finished: FinishedMatch;
 }
+
+const listPath: Record<ActivityList, string> = {
+    searches: "searches",
+    matches: "matches",
+    rooms: "rooms",
+    finished: "finished-matches",
+};
 
 const endpoint = (gameId: string) => `/api/v1/games/${encodeURIComponent(gameId)}/matchmaking/activity`;
 
@@ -75,7 +101,7 @@ export function getMatchmakingActivitySummary(gameId: string): Promise<Matchmaki
 export function listMatchmakingActivity<L extends ActivityList>(gameId: string, list: L, after?: string): Promise<ActivityPage<ActivityItemByList[L]>> {
     const query = new URLSearchParams({ limit: "20" });
     if (after) query.set("after", after);
-    return api.get(`${endpoint(gameId)}/${list}?${query}`, { suppressToast: true });
+    return api.get(`${endpoint(gameId)}/${listPath[list]}?${query}`, { suppressToast: true });
 }
 
 /** One reported content of a match event key and the seats that sent it. */
