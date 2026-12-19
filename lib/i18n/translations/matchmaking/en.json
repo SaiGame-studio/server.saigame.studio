@@ -245,6 +245,8 @@
     "tabForming": "Team forming",
     "tabRewards": "Match reward",
     "tabEvents": "Event rules",
+    "rewardEventNote": "The event type must be exactly",
+    "rewardEventNoteContent": "Any other type never gives rewards. Content:",
     "title": "What can happen with these settings",
     "note": "Worked out by the server's matcher from the saved settings. It changes whenever you change a setting.",
     "loading": "Working out the results…",

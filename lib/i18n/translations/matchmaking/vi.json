@@ -245,6 +245,8 @@
     "tabForming": "Ghép đội",
     "tabRewards": "Thưởng sau trận",
     "tabEvents": "Luật event",
+    "rewardEventNote": "Event type bắt buộc phải là",
+    "rewardEventNoteContent": "Type khác sẽ không bao giờ được thưởng. Nội dung:",
     "title": "Những gì có thể xảy ra với cài đặt này",
     "note": "Được máy chủ tính bằng chính bộ ghép trận từ cài đặt đã lưu. Nội dung thay đổi mỗi khi bạn đổi một cài đặt.",
     "loading": "Đang tính kết quả…",

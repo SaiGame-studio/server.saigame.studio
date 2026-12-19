@@ -44,10 +44,14 @@ const finishedColumns: Column<FinishedMatch>[] = [
     { key: "closedAt", cell: (m, c) => m.closed_at ? c.time(m.closed_at) : "—" },
     { key: "matchId", cell: (m) => idCell(`game-matchmaking-activity-finished-id-${m.match_id}`, m.match_id) },
     { key: "mode", cell: (m) => `${m.mode_key} v${m.rules_version}` },
-    { key: "result", cell: (m, c) => `${c.tr(m.state === "completed" ? "stateCompleted" : "stateAborted")} (${m.close_reason || "—"})` },
-    { key: "reward", cell: (m, c) => m.reward_state ? c.tr(`reward_${m.reward_state}`) : "—" },
     { key: "players", cell: (m) => m.player_count },
     { key: "private", cell: (m, c) => yesNo(m.is_private, c) },
+];
+
+// Finished matches show their result, rewards and region inside the expanded row, next to the events refresh button.
+const finishedDetails: Column<FinishedMatch>[] = [
+    { key: "result", cell: (m, c) => `${c.tr(m.state === "completed" ? "stateCompleted" : "stateAborted")} (${m.close_reason || "—"})` },
+    { key: "reward", cell: (m, c) => m.reward_state ? c.tr(`reward_${m.reward_state}`) : "—" },
     { key: "region", cell: (m) => `${m.gameplay_region} / ${m.build_group}` },
 ];
 
@@ -61,11 +65,11 @@ const roomColumns: Column<LiveRoom>[] = [
     { key: "leader", cell: (r) => idCell(`game-matchmaking-activity-room-leader-id-${r.room_id}`, r.leader_profile_id) },
 ];
 
-const config: { [L in ActivityList]: { columns: Column<ActivityItemByList[L]>[]; idOf: (item: ActivityItemByList[L]) => string } } = {
+const config: { [L in ActivityList]: { columns: Column<ActivityItemByList[L]>[]; idOf: (item: ActivityItemByList[L]) => string; details?: Column<ActivityItemByList[L]>[] } } = {
     searches: { columns: searchColumns, idOf: (s) => s.ticket_id },
     matches: { columns: matchColumns, idOf: (m) => m.match_id },
     rooms: { columns: roomColumns, idOf: (r) => r.room_id },
-    finished: { columns: finishedColumns, idOf: (m) => m.match_id },
+    finished: { columns: finishedColumns, idOf: (m) => m.match_id, details: finishedDetails },
 };
 
 // Lists whose rows expand to show the match events.
@@ -77,7 +81,7 @@ const kebab = (value: string) => value.replace(/[A-Z]/g, (letter) => `-${letter.
 export function MatchmakingActivityList<L extends ActivityList>({ gameId, list, revision }: { gameId: string; list: L; revision: number }) {
     const { t, locale } = useTranslation();
     const tr = (key: string) => t(`matchmaking.activity.${key}`);
-    const { columns, idOf } = config[list] as unknown as { columns: Column<ActivityItemByList[L]>[]; idOf: (item: ActivityItemByList[L]) => string };
+    const { columns, idOf, details } = config[list] as unknown as { columns: Column<ActivityItemByList[L]>[]; idOf: (item: ActivityItemByList[L]) => string; details?: Column<ActivityItemByList[L]>[] };
     const [items, setItems] = useState<ActivityItemByList[L][]>([]);
     const [cursor, setCursor] = useState<string>();
     const [loading, setLoading] = useState(false);
@@ -137,7 +141,12 @@ export function MatchmakingActivityList<L extends ActivityList>({ gameId, list, 
                         </tr>
                         {open && <tr id={`${prefix}-events-row-${id}`} className="bg-muted/20">
                             <td id={`${prefix}-events-cell-${id}`} colSpan={columns.length + 1} className="px-3 pb-4 pt-1">
-                                <MatchEventsPanel gameId={gameId} matchId={id}/>
+                                <MatchEventsPanel gameId={gameId} matchId={id} summary={details && <dl id={`${prefix}-details-${id}`} className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+                                    {details.map((detail) => <div id={`${prefix}-${kebab(detail.key)}-${id}`} key={detail.key} className="flex items-center gap-2">
+                                        <dt id={`${prefix}-${kebab(detail.key)}-label-${id}`} className="text-muted-foreground">{tr(detail.key)}</dt>
+                                        <dd id={`${prefix}-${kebab(detail.key)}-value-${id}`} className="font-medium">{detail.cell(item, ctx)}</dd>
+                                    </div>)}
+                                </dl>}/>
                             </td>
                         </tr>}
                     </Fragment>;

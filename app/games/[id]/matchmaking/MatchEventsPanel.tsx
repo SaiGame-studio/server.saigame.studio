@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { listMatchEvents, type MatchEvent } from "@/lib/game-matchmaking-activity-api";
 import { useTranslation } from "@/lib/i18n/use-translation";
 
 const columns = ["createdAt", "eventKey", "eventType", "eventData", "proposedBy", "approvedBy"] as const;
 
-/** One match's reported events, oldest first, paged with Load more. Loads when it mounts. */
-export function MatchEventsPanel({ gameId, matchId }: { gameId: string; matchId: string }) {
+/** One match's reported events, oldest first, paged with Load more. Loads when it mounts; the refresh button reloads from the first page. summary sits on the refresh button's row. */
+export function MatchEventsPanel({ gameId, matchId, summary }: { gameId: string; matchId: string; summary?: ReactNode }) {
     const { t, locale } = useTranslation();
     const tr = (key: string) => t(`matchmaking.activity.${key}`);
     const [events, setEvents] = useState<MatchEvent[]>([]);
@@ -47,6 +49,19 @@ export function MatchEventsPanel({ gameId, matchId }: { gameId: string; matchId:
     };
     const prefix = `game-matchmaking-match-events-${matchId}`;
     return <div id={prefix} className="space-y-3">
+        <div id={`${prefix}-toolbar`} className="flex items-center justify-between gap-3">
+            <div id={`${prefix}-summary`} className="min-w-0">{summary}</div>
+            <TooltipProvider delayDuration={300}>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button id={`${prefix}-refresh`} variant="outline" size="icon" className="h-8 w-8" disabled={loading} aria-label={t("common.refresh")} onClick={() => void load()}>
+                            <RefreshCw id={`${prefix}-refresh-icon`} className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true"/>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent id={`${prefix}-refresh-tooltip`} side="top">{t("common.refresh")}</TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        </div>
         {failed && <p id={`${prefix}-error`} role="alert" className="text-sm text-destructive">{tr("eventsLoadFailed")}</p>}
         {failed && <Button id={`${prefix}-retry`} variant="outline" size="sm" disabled={loading} onClick={() => void load(cursor)}>{t("common.retry")}</Button>}
         {loading && <p id={`${prefix}-loading`} className="text-sm text-muted-foreground">{t("common.loading")}</p>}

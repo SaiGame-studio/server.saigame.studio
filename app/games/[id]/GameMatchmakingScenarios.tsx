@@ -113,7 +113,17 @@ export function GameMatchmakingScenarios({ gameId, mode }: { gameId: string; mod
                 </p>}
                 {scenarioList("game-matchmaking-scenarios-list", scenarios)}
             </TabsContent>
-            <TabsContent id="game-matchmaking-scenarios-panel-rewards" value="rewards">
+            <TabsContent id="game-matchmaking-scenarios-panel-rewards" value="rewards" className="space-y-1">
+                <p id="game-matchmaking-scenarios-reward-event-note" className="text-sm text-muted-foreground">
+                    <span id="game-matchmaking-scenarios-reward-event-note-text">
+                        {t("matchmaking.scenarios.rewardEventNote")}{" "}
+                        <code id="game-matchmaking-scenarios-reward-event-note-type" className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground">game_reward</code>
+                        {" "}{t("matchmaking.scenarios.rewardEventNoteContent")}{" "}
+                        <code id="game-matchmaking-scenarios-reward-event-note-winners" className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">winners-…</code>
+                        {" / "}
+                        <code id="game-matchmaking-scenarios-reward-event-note-losers" className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">losers-…</code>
+                    </span>
+                </p>
                 {scenarioList("game-matchmaking-scenarios-reward-list", rewardScenarios)}
             </TabsContent>
             <TabsContent id="game-matchmaking-scenarios-panel-events" value="events">
