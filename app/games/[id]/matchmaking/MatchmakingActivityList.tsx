@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/CopyButton";
 import { listMatchmakingActivity, type ActivityItemByList, type ActivityList, type LiveMatch, type LiveRoom, type QueuedSearch } from "@/lib/game-matchmaking-activity-api";
 import { useTranslation } from "@/lib/i18n/use-translation";
+import { MatchEventsDialog } from "./MatchEventsDialog";
 
 interface Column<T> {
     key: string;
@@ -15,6 +16,7 @@ interface CellContext {
     tr: (key: string) => string;
     t: (key: string) => string;
     time: (value: string) => string;
+    gameId: string;
 }
 
 const idCell = (elementId: string, id: string) => <span id={elementId} className="inline-flex items-center gap-1 font-mono text-xs">{id}<CopyButton id={`${elementId}-copy`} text={id}/></span>;
@@ -36,6 +38,7 @@ const matchColumns: Column<LiveMatch>[] = [
     { key: "players", cell: (m) => `${m.players} / ${m.player_count}` },
     { key: "private", cell: (m, c) => yesNo(m.is_private, c) },
     { key: "region", cell: (m) => `${m.gameplay_region} / ${m.build_group}` },
+    { key: "events", cell: (m, c) => <MatchEventsDialog gameId={c.gameId} matchId={m.match_id}/> },
 ];
 
 const roomColumns: Column<LiveRoom>[] = [
@@ -85,7 +88,7 @@ export function MatchmakingActivityList<L extends ActivityList>({ gameId, list, 
         setItems([]); setCursor(undefined); void load();
         return () => { generation.current++; };
     }, [load, revision]);
-    const ctx: CellContext = { tr, t, time: (value) => new Date(value).toLocaleString(locale) };
+    const ctx: CellContext = { tr, t, time: (value) => new Date(value).toLocaleString(locale), gameId };
     const prefix = `game-matchmaking-activity-${list}`;
     return <div id={prefix} className="space-y-3">
         {failed && <p id={`${prefix}-error`} role="alert" className="text-sm text-destructive">{tr("loadFailed")}</p>}

@@ -343,6 +343,17 @@
     "state": "State",
     "leader": "Leader",
     "stateOpen": "Open",
-    "stateRunning": "Running"
+    "stateRunning": "Running",
+    "events": "Events",
+    "viewEvents": "View events",
+    "eventsTitle": "Match events",
+    "eventsDescription": "What players reported seeing in match {matchId}. A key with more than one content shows each content with the seats that sent it.",
+    "eventsEmpty": "No player has reported an event in this match yet.",
+    "eventsLoadFailed": "Could not load the match events.",
+    "eventKey": "Event key",
+    "eventType": "Type",
+    "eventData": "Data",
+    "proposedBy": "Proposed by",
+    "approvedBy": "Sent by seats"
   }
 }

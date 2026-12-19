@@ -343,6 +343,17 @@
     "state": "状態",
     "leader": "リーダー",
     "stateOpen": "募集中",
-    "stateRunning": "プレイ中"
+    "stateRunning": "プレイ中",
+    "events": "イベント",
+    "viewEvents": "イベントを表示",
+    "eventsTitle": "マッチのイベント",
+    "eventsDescription": "マッチ {matchId} でプレイヤーが見たと報告した内容です。同じキーに複数の内容がある場合は、内容ごとに送信した席を表示します。",
+    "eventsEmpty": "このマッチではまだイベントが報告されていません。",
+    "eventsLoadFailed": "マッチのイベントを読み込めませんでした。",
+    "eventKey": "イベントキー",
+    "eventType": "種類",
+    "eventData": "データ",
+    "proposedBy": "提案した席",
+    "approvedBy": "送信した席"
   }
 }

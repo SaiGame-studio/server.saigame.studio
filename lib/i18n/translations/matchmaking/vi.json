@@ -343,6 +343,17 @@
     "state": "Trạng thái",
     "leader": "Chủ phòng",
     "stateOpen": "Đang mở",
-    "stateRunning": "Đang chơi"
+    "stateRunning": "Đang chơi",
+    "events": "Sự kiện",
+    "viewEvents": "Xem sự kiện",
+    "eventsTitle": "Sự kiện trong trận",
+    "eventsDescription": "Những gì người chơi báo đã thấy trong trận {matchId}. Một key có nhiều nội dung khác nhau sẽ hiện từng nội dung cùng các ghế đã gửi nó.",
+    "eventsEmpty": "Chưa có người chơi nào báo sự kiện trong trận này.",
+    "eventsLoadFailed": "Không tải được sự kiện của trận.",
+    "eventKey": "Key sự kiện",
+    "eventType": "Loại",
+    "eventData": "Dữ liệu",
+    "proposedBy": "Người đề xuất",
+    "approvedBy": "Các ghế đã gửi"
   }
 }

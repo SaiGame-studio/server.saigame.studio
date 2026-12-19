@@ -77,3 +77,25 @@ export function listMatchmakingActivity<L extends ActivityList>(gameId: string, 
     if (after) query.set("after", after);
     return api.get(`${endpoint(gameId)}/${list}?${query}`, { suppressToast: true });
 }
+
+/** One reported content of a match event key and the seats that sent it. */
+export interface MatchEvent {
+    event_id: string;
+    match_id: string;
+    event_key: string;
+    event_type: string;
+    data: string;
+    /** Seat that sent this content first. */
+    proposed_by: string;
+    proposed_team?: string;
+    /** Seats that sent this exact content, the proposer first. */
+    approved_by: string[];
+    created_at: string;
+}
+
+/** One match's events, oldest first, paged with Load more. Works for any match state. */
+export function listMatchEvents(gameId: string, matchId: string, after?: string): Promise<ActivityPage<MatchEvent>> {
+    const query = new URLSearchParams({ limit: "20" });
+    if (after) query.set("after", after);
+    return api.get(`${endpoint(gameId)}/matches/${encodeURIComponent(matchId)}/events?${query}`, { suppressToast: true });
+}
