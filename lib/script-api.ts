@@ -51,6 +51,21 @@ export async function runScript(gameId: string, scriptId: string, payload: any):
     return api.post(`/api/v1/games/${gameId}/scripts/${scriptId}/run`, payload);
 }
 
+export interface EventSimulation {
+    event_key: string;
+    payload: Record<string, string>;
+    script_id: string;
+    script_name: string;
+    version: number;
+    output: Record<string, unknown>;
+    logs: string[];
+    duration_ms: number;
+}
+/** POST /api/v1/games/{game_id}/scripts/{script_id}/simulate-event — Run a saved event script once as the caller */
+export async function simulateEvent(gameId: string, scriptId: string, eventKey: string): Promise<EventSimulation> {
+    return api.post(`/api/v1/games/${gameId}/scripts/${scriptId}/simulate-event`, { event_key: eventKey }, { suppressToast: true });
+}
+
 export async function getMyGamerProgress(gameId: string): Promise<GamerProgressSummary> {
     return api.get(`/api/v1/games/${gameId}/my-gamer-progress`, { suppressToast: true });
 }

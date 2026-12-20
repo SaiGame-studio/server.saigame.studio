@@ -45,7 +45,8 @@ export function ScriptTypeSelect({ id, script, busy, dirty, setBusy, setError, o
             onChange(result);
         } catch (err) {
             const status = err instanceof ApiError ? err.status : 0;
-            setError(next === "library" && status === 422 ? "invalidLibrary"
+            // The API toast already explains why a library conversion was rejected.
+            setError(next === "library" && status === 422 ? ""
                 : script.is_library && status === 409 ? "libraryInUse" : "saveError");
         } finally {
             setBusy(false);

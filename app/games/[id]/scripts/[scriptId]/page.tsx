@@ -20,6 +20,7 @@ import { useTranslation } from "@/lib/i18n/useTranslation";
 import { getGame } from "@/lib/game-api";
 import { getScript, updateScript, listSampleScripts, listTurnBaseSampleScripts, listEntitiesPoolSamples, listEventSampleScripts } from "@/lib/script-api";
 import { ScriptEvents } from "./ScriptEvents";
+import { SimulateEventPanel } from "./SimulateEventPanel";
 import { RunScriptPanel } from "./RunScriptPanel";
 import type { Game } from "@/types/game";
 import type { GameScript, SampleScript } from "@/types/script";
@@ -581,6 +582,8 @@ export default function ScriptEditPage() {
           </div>
 
           {script.script_type !== "event_script" && <RunScriptPanel gameId={gameId} scriptId={scriptId} scriptName={script.name} />}
+          {script.script_type === "event_script" && <SimulateEventPanel gameId={gameId} scriptId={scriptId}
+            dirty={scriptBody !== script.script_body} active={script.is_active} />}
         </div>)}
       {/* ── Footer note ──────────────────────────────────────────────── */}
       <div className="px-6 py-4 text-center text-xs text-muted-foreground/50">
