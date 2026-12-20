@@ -22,6 +22,10 @@ export async function listSampleScripts(): Promise<SampleScript[]> {
 export async function listTurnBaseSampleScripts(): Promise<SampleScript[]> {
     return api.get(`/api/v1/scripts/turn-base-samples`);
 }
+/** GET /api/v1/scripts/event-samples — List event_script templates for backend events */
+export async function listEventSampleScripts(): Promise<SampleScript[]> {
+    return api.get(`/api/v1/scripts/event-samples`);
+}
 export interface EntitiesPoolSampleResponse {
     api_reference: Record<string, any>;
     description: string;

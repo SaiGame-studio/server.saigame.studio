@@ -18,7 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { getGame } from "@/lib/game-api";
-import { getScript, updateScript, listSampleScripts, listTurnBaseSampleScripts, listEntitiesPoolSamples } from "@/lib/script-api";
+import { getScript, updateScript, listSampleScripts, listTurnBaseSampleScripts, listEntitiesPoolSamples, listEventSampleScripts } from "@/lib/script-api";
 import { ScriptEvents } from "./ScriptEvents";
 import { RunScriptPanel } from "./RunScriptPanel";
 import type { Game } from "@/types/game";
@@ -182,14 +182,15 @@ export default function ScriptEditPage() {
     const [samples, setSamples] = useState<SampleScript[]>([]);
     const [entitiesPoolSamples, setEntitiesPoolSamples] = useState<SampleScript[]>([]);
     const [turnBaseSamples, setTurnBaseSamples] = useState<SampleScript[]>([]);
+    const [eventSamples, setEventSamples] = useState<SampleScript[]>([]);
     const [samplesLoading, setSamplesLoading] = useState(true);
     const [sampleTab, setSampleTab] = useState<string>(() => {
         const tab = searchParams.get("sampleTab");
-        if (tab === "pool" || tab === "turn-base")
+        if (tab === "pool" || tab === "turn-base" || tab === "events")
             return tab;
         if (typeof window !== "undefined") {
             const saved = localStorage.getItem(`sample_tab_${scriptId}`);
-            if (saved === "pool" || saved === "turn-base")
+            if (saved === "pool" || saved === "turn-base" || saved === "events")
                 return saved;
         }
         return "core";
@@ -228,11 +229,13 @@ export default function ScriptEditPage() {
             listSampleScripts().catch(() => [] as SampleScript[]),
             listEntitiesPoolSamples().catch(() => ({ samples: [] as SampleScript[] })),
             listTurnBaseSampleScripts().catch(() => [] as SampleScript[]),
+            listEventSampleScripts().catch(() => [] as SampleScript[]),
         ])
-            .then(([core, entities, turnBase]) => {
+            .then(([core, entities, turnBase, events]) => {
             setSamples(core);
             setEntitiesPoolSamples(entities.samples.map((s, idx) => ({ ...s, no: s.no ?? (idx + 1) })));
             setTurnBaseSamples(turnBase);
+            setEventSamples(events);
         })
             .finally(() => setSamplesLoading(false));
     }, []);
@@ -517,7 +520,8 @@ export default function ScriptEditPage() {
                 </div>) : (() => {
                 const activeSamples = sampleTab === "core" ? samples :
                     sampleTab === "pool" ? entitiesPoolSamples :
-                        turnBaseSamples;
+                        sampleTab === "events" ? eventSamples :
+                            turnBaseSamples;
                 return (<>
                     <Tabs value={sampleTab} onValueChange={(v) => {
                         setSampleTab(v);
@@ -541,6 +545,9 @@ export default function ScriptEditPage() {
             </TabsTrigger> */}
                         <TabsTrigger value="turn-base" className="text-[10px] flex-1 h-5 px-1">
                           Battle ({turnBaseSamples.length})
+                        </TabsTrigger>
+                        <TabsTrigger value="events" className="text-[10px] flex-1 h-5 px-1">
+                          Events ({eventSamples.length})
                         </TabsTrigger>
                       </TabsList>
                     </Tabs>
