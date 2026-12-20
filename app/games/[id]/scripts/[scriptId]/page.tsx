@@ -19,6 +19,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { getGame } from "@/lib/game-api";
 import { getScript, updateScript, listSampleScripts, listTurnBaseSampleScripts, listEntitiesPoolSamples } from "@/lib/script-api";
+import { ScriptEvents } from "./ScriptEvents";
 import { RunScriptPanel } from "./RunScriptPanel";
 import type { Game } from "@/types/game";
 import type { GameScript, SampleScript } from "@/types/script";
@@ -162,6 +163,7 @@ export default function ScriptEditPage() {
     }
     const [togglingActive, setTogglingActive] = useState(false);
     async function handleToggleActive(value: boolean) {
+        if (!value && script?.script_type === "event_script" && !window.confirm(t("scripts.events.disable"))) return;
         setIsActive(value);
         setTogglingActive(true);
         try {
@@ -411,66 +413,72 @@ export default function ScriptEditPage() {
           <div className="flex px-6 py-4 overflow-hidden" style={{ height: "90vh" }}>
             {/* Script body editor */}
             <div id="section-save-script" className="flex flex-1 min-w-0 flex-col gap-2 scroll-mt-[60px]">
-              <div className="flex items-center justify-between shrink-0">
-                <div id="script-body-label-and-size" className="flex items-center gap-3 min-w-0">
-                  <p id="script-body-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">
-                    {t('scripts.scriptBody')}
-                    <span id="script-body-language" className="ml-2 font-normal normal-case text-muted-foreground/60">(Lua)</span>
-                  </p>
-                  <div id="script-body-size-usage" className="flex items-center gap-2 min-w-0">
-                    <div id="script-body-size-progress" className="h-1.5 w-32 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={t('scripts.scriptBodySizeUsage')} aria-valuemin={0} aria-valuemax={SCRIPT_BODY_MAX_BYTES} aria-valuenow={scriptBodyBytes}>
-                      <div id="script-body-size-progress-fill" className="h-full rounded-full transition-[width,background-color] duration-150" style={{ width: `${scriptBodyUsagePercent}%`, backgroundColor: scriptBodyFillColor }}/>
+              <ScriptEvents key={script.id + script.script_type + script.is_active} script={script} gameName={game?.name || gameId}
+                dirty={scriptBody !== script.script_body} onChange={setScript}>
+                {typeSelect => (
+                  <div id="script-body-toolbar" className="flex shrink-0 flex-wrap items-center justify-between gap-2 [container-type:inline-size]">
+                    <div id="script-body-label-and-size" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <p id="script-body-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">
+                        {t('scripts.scriptBody')}
+                        <span id="script-body-language" className="ml-2 font-normal normal-case text-muted-foreground/60">(Lua)</span>
+                      </p>
+                      <div id="script-body-size-usage" className="flex min-w-0 items-center gap-2">
+                        <div id="script-body-size-progress" className="h-1.5 w-[clamp(2.5rem,calc(100cqw_-_35.5rem),8rem)] min-w-6 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={t('scripts.scriptBodySizeUsage')} aria-valuemin={0} aria-valuemax={SCRIPT_BODY_MAX_BYTES} aria-valuenow={scriptBodyBytes}>
+                          <div id="script-body-size-progress-fill" className="h-full rounded-full transition-[width,background-color] duration-150" style={{ width: `${scriptBodyUsagePercent}%`, backgroundColor: scriptBodyFillColor }}/>
+                        </div>
+                        <span id="script-body-size-value" className="text-[11px] tabular-nums text-muted-foreground whitespace-nowrap">{scriptBodySizeLabel}</span>
+                        {typeSelect}
+                      </div>
                     </div>
-                    <span id="script-body-size-value" className="text-[11px] tabular-nums text-muted-foreground whitespace-nowrap">{scriptBodySizeLabel}</span>
+                    <div id="script-body-actions" className="ml-auto flex shrink-0 items-center gap-1">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => editorRef.current?.undo()}>
+                            <Undo2 className="h-3.5 w-3.5"/>
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">{t('scripts.tooltipUndo')}</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => editorRef.current?.redo()}>
+                            <Redo2 className="h-3.5 w-3.5"/>
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">{t('scripts.tooltipRedo')}</TooltipContent>
+                      </Tooltip>
+                      <Separator orientation="vertical" className="h-4 mx-0.5"/>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setFontSize(s => Math.max(10, s - 1))} disabled={fontSize <= 10}>
+                            <Minus className="h-3 w-3"/>
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">{t('scripts.tooltipDecreaseFontSize')}</TooltipContent>
+                      </Tooltip>
+                      <span className="text-[11px] text-muted-foreground tabular-nums w-6 text-center select-none">{fontSize}</span>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setFontSize(s => Math.min(24, s + 1))} disabled={fontSize >= 24}>
+                            <Plus className="h-3 w-3"/>
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">{t('scripts.tooltipIncreaseFontSize')}</TooltipContent>
+                      </Tooltip>
+                      <Separator orientation="vertical" className="h-4 mx-0.5"/>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button size="icon" className="h-7 w-7" onClick={handleSaveBody} disabled={savingBody}>
+                            {savingBody ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <Save className="h-3.5 w-3.5"/>}
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">{t('scripts.tooltipSaveScript')}</TooltipContent>
+                      </Tooltip>
+                      <Check className={`h-3.5 w-3.5 text-emerald-500 transition-opacity duration-500 ${savedBody ? "opacity-100" : "opacity-0"}`}/>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => editorRef.current?.undo()}>
-                        <Undo2 className="h-3.5 w-3.5"/>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">{t('scripts.tooltipUndo')}</TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => editorRef.current?.redo()}>
-                        <Redo2 className="h-3.5 w-3.5"/>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">{t('scripts.tooltipRedo')}</TooltipContent>
-                  </Tooltip>
-                  <Separator orientation="vertical" className="h-4 mx-0.5"/>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setFontSize(s => Math.max(10, s - 1))} disabled={fontSize <= 10}>
-                        <Minus className="h-3 w-3"/>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">{t('scripts.tooltipDecreaseFontSize')}</TooltipContent>
-                  </Tooltip>
-                  <span className="text-[11px] text-muted-foreground tabular-nums w-6 text-center select-none">{fontSize}</span>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setFontSize(s => Math.min(24, s + 1))} disabled={fontSize >= 24}>
-                        <Plus className="h-3 w-3"/>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">{t('scripts.tooltipIncreaseFontSize')}</TooltipContent>
-                  </Tooltip>
-                  <Separator orientation="vertical" className="h-4 mx-0.5"/>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button size="icon" className="h-7 w-7" onClick={handleSaveBody} disabled={savingBody}>
-                        {savingBody ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <Save className="h-3.5 w-3.5"/>}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">{t('scripts.tooltipSaveScript')}</TooltipContent>
-                  </Tooltip>
-                  <Check className={`h-3.5 w-3.5 text-emerald-500 transition-opacity duration-500 ${savedBody ? "opacity-100" : "opacity-0"}`}/>
-                </div>
-              </div>
+                )}
+              </ScriptEvents>
               <div className="flex-1 min-h-0">
                 <LuaEditor ref={editorRef} value={scriptBody} onChange={setScriptBody} fontSize={fontSize}/>
               </div>
@@ -565,7 +573,7 @@ export default function ScriptEditPage() {
             </div>
           </div>
 
-          <RunScriptPanel gameId={gameId} scriptId={scriptId} scriptName={script?.name} />
+          {script.script_type !== "event_script" && <RunScriptPanel gameId={gameId} scriptId={scriptId} scriptName={script.name} />}
         </div>)}
       {/* ── Footer note ──────────────────────────────────────────────── */}
       <div className="px-6 py-4 text-center text-xs text-muted-foreground/50">
@@ -582,14 +590,14 @@ export default function ScriptEditPage() {
           </TooltipTrigger>
           <TooltipContent side="left">Save Scripts Body</TooltipContent>
         </Tooltip>
-        <Tooltip>
+        {script?.script_type !== "event_script" && <Tooltip>
           <TooltipTrigger asChild>
             <Button size="icon" variant="outline" className="h-9 w-9 rounded-full shadow-lg bg-background/90 backdrop-blur-sm border-border/50 hover:bg-primary hover:text-primary-foreground" onClick={() => document.getElementById("section-run-payload")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
               <Play className="h-4 w-4"/>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="left">Run Payload</TooltipContent>
-        </Tooltip>
+        </Tooltip>}
       </div>
     </div>
     </TooltipProvider>);

@@ -54,3 +54,22 @@ export async function getMyGamerProgress(gameId: string): Promise<GamerProgressS
 export async function createGamerProgress(gameId: string): Promise<GamerProgressSummary> {
     return api.post(`/api/v1/games/${gameId}/gamer-progress`, {}, { suppressToast: true });
 }
+
+export interface ScriptEvent {
+    event_key: string;
+    script_id: string;
+    script_name: string;
+    binding_id: string;
+    revision: number;
+}
+
+export function listEvents(gameId: string): Promise<ScriptEvent[]> {
+    return api.get(`/api/v1/games/${gameId}/script-events`);
+}
+
+export function changeEvent(gameId: string, event: ScriptEvent, scriptId: string, action: "attach" | "detach") {
+    return api.patch(`/api/v1/games/${gameId}/script-events/${encodeURIComponent(event.event_key)}`, {
+        action, script_id: scriptId,
+        ...(action === "detach" && { binding_id: event.binding_id, revision: event.revision }),
+    });
+}
