@@ -4067,6 +4067,7 @@
       "saveFirst": "種類や割り当ての変更前にコードを保存してください。",
       "onGamerProgressCreated": "初回の進行データ作成後 · payload.progress_id",
       "PlayerFinishMatch": "試合完了時に残っている各プレイヤー · payload.match_id",
+      "MatchFinished": "試合終了時（全員完了または全員切断）に各プレイヤーごと · payload.match_id, finished_players, rewards",
       "free": "未割り当て",
       "detachConfirm": "この割り当てを解除しますか？",
       "loadError": "割り当てを読み込めません。再読み込みしてください。",

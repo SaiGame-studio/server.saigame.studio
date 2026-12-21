@@ -4074,6 +4074,7 @@
       "saveFirst": "Lưu mã trước khi đổi loại hoặc liên kết.",
       "onGamerProgressCreated": "Khi tạo tiến trình lần đầu · payload.progress_id",
       "PlayerFinishMatch": "Cho từng người chơi còn lại khi trận kết thúc · payload.match_id",
+      "MatchFinished": "Cho từng người chơi khi trận kết thúc (tất cả đã chốt finish hoặc mất kết nối) · payload.match_id, finished_players, rewards",
       "free": "Chưa gắn",
       "detachConfirm": "Gỡ script khỏi sự kiện này?",
       "loadError": "Không tải được liên kết. Bấm làm mới để thử lại.",

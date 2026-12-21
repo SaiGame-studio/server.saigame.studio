@@ -11,7 +11,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { createGamerProgress, simulateEvent } from "@/lib/script-api";
 
-const EVENT_KEYS = ["onGamerProgressCreated", "PlayerFinishMatch"];
+const EVENT_KEYS = ["onGamerProgressCreated", "PlayerFinishMatch", "MatchFinished"];
 
 interface Props {
     gameId: string;
