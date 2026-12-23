@@ -19,7 +19,7 @@ export function DeleteGameDialog({ game }: DeleteGameDialogProps) {
     const [loading, setLoading] = useState(false);
     const { toast } = useToast();
     const router = useRouter();
-    const factor = useDeletionTwoFactor(open);
+    const factor = useDeletionTwoFactor(open, { requireFreshCode: true });
     const submitting = useRef(false);
     const isConfirmed = confirmText === game.name;
     async function handleDelete(code = factor.value) {

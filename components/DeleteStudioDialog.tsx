@@ -25,7 +25,7 @@ export default function DeleteStudioDialog({ id, studio, disabled }: { id: strin
     const { t } = useTranslation();
     const { toast } = useToast();
     const router = useRouter();
-    const factor = useDeletionTwoFactor(open);
+    const factor = useDeletionTwoFactor(open, { requireFreshCode: true });
     const submitting = useRef(false);
 
     if (user?.id !== studio.owner_user_id) return null;

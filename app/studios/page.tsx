@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle, CheckCircle2, Loader2, Plus, ShieldOff, TicketPercent, X, ExternalLink, Lock } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Loader2, Plus, ShieldOff, TicketPercent, X, ExternalLink, Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
@@ -39,6 +39,15 @@ export default function StudiosPage() {
     const isVerified = user?.is_verified ?? false;
     // When referral_code_required is false, skip the activation gate entirely
     const canCreate = referralCodeRequired === false || isActivated;
+    const createBlocker = twoFactorError ? "twoFactorStatusFailed"
+        : twoFactorEnabled === false ? "twoFactorRequired"
+        : !isVerified ? "verifyEmailToCreate"
+        : !canCreate ? "activateToCreate"
+        : atLimit ? "studioLimitTitle"
+        : null;
+    const showCreateWarning = !!user && !loading && !error && createBlocker !== null;
+    const createWarningLabel = createBlocker === "studioLimitTitle" ? t('studio.studioLimitTitle')
+        : createBlocker ? t(`studio.${createBlocker}Short`) : "";
     async function loadStudios() {
         try {
             setLoading(true);
@@ -156,14 +165,17 @@ export default function StudiosPage() {
               {atLimit && <Lock className="h-3.5 w-3.5 text-destructive shrink-0"/>}
             </div>)}
           <div className="flex flex-col gap-1 sm:items-end">
-            {twoFactorError && <p id="studios-two-factor-error" role="alert" className="text-sm text-destructive">{t('studio.twoFactorStatusFailed')}</p>}
-            <div className="flex items-center gap-2">
-              <Input id="studios-create-name" value={newStudioName} onChange={e => setNewStudioName(e.target.value)} placeholder={t('studio.newName')} className="flex-1 sm:w-48 sm:flex-none" disabled={loading || !!error || creating || atLimit || !canCreate || !isVerified || twoFactorEnabled !== true} onKeyDown={e => {
+            <div id="studios-create-form" className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
+              {showCreateWarning && <div id="studios-create-warning" role="status" title={t(`studio.${createBlocker}`)} className="flex basis-full items-center gap-1.5 whitespace-nowrap text-xs text-amber-600 dark:text-amber-400 xl:basis-auto xl:shrink-0">
+                <AlertTriangle id="studios-create-warning-icon" className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {createBlocker === "twoFactorRequired" ? <Link id="studios-create-two-factor-link" href="/profile?tab=settings#settings-2fa" aria-label={t('studio.twoFactorRequired')} className="underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-300">{createWarningLabel}</Link> : <span id="studios-create-warning-text">{createWarningLabel}</span>}
+              </div>}
+              <Input id="studios-create-name" value={newStudioName} onChange={e => setNewStudioName(e.target.value)} placeholder={t('studio.newName')} className="min-w-0 flex-1 sm:w-48 sm:flex-none" aria-describedby={showCreateWarning ? "studios-create-warning" : undefined} disabled={loading || !!error || creating || atLimit || !canCreate || !isVerified || twoFactorEnabled !== true} onKeyDown={e => {
             if (e.key === 'Enter' && !creating && !atLimit && canCreate && isVerified && twoFactorEnabled === true) {
                 handleCreateStudio();
             }
         }}/>
-              <Button id="studios-create-button" onClick={handleCreateStudio} disabled={loading || !!error || creating || atLimit || !canCreate || !isVerified || twoFactorEnabled !== true} variant="default" className="shrink-0" title={twoFactorEnabled === false ? t('studio.twoFactorRequired') : !isVerified ? t('studio.verifyEmailToCreate') : !canCreate ? t('studio.activateToCreate') : atLimit ? `${t('studio.studioLimitTitle')} (${usedStudios} / ${maxStudios})` : undefined}>
+              <Button id="studios-create-button" onClick={handleCreateStudio} disabled={loading || !!error || creating || atLimit || !canCreate || !isVerified || twoFactorEnabled !== true} variant="default" className="shrink-0" aria-describedby={showCreateWarning ? "studios-create-warning" : undefined} title={createBlocker ? t(`studio.${createBlocker}`) : undefined}>
                 {creating ? t('common.loading') : t('studio.create')}
               </Button>
             </div>
@@ -222,10 +234,6 @@ export default function StudiosPage() {
               <ShieldOff id="studios-email-warning-icon" className="h-3.5 w-3.5 shrink-0" />
               <span id="studios-email-warning-text" className="font-medium">{t('studio.emailNotVerified')}</span>
             </div>}
-            {twoFactorEnabled === false && <p id="studios-two-factor-warning" role="alert" className="mb-4 text-center text-sm text-amber-600 dark:text-amber-400">
-              <span id="studios-two-factor-warning-text">{t('studio.twoFactorRequired')} </span>
-              <Link id="studios-two-factor-settings-link" href="/profile?tab=settings#settings-2fa" className="font-medium underline underline-offset-2">{t('studio.openUserSettings')}</Link>
-            </p>}
             {!isActivated && referralCodeRequired && (<ReferralCodeInput onActivated={async () => { await refreshUser(); loadStudios(); }}/>)}
           </CardContent>
         </Card>) : (<div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
