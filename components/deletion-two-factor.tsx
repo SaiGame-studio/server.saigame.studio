@@ -8,7 +8,7 @@ import { useTranslation } from "@/lib/i18n/use-translation";
 import { factorProof, twoFactorApi, twoFactorErrorKey, validFactorProof } from "@/lib/two-factor-api";
 import { TwoFactorProofInput } from "@/components/two-factor-proof-input";
 
-export function useDeletionTwoFactor(open: boolean) {
+export function useDeletionTwoFactor(open: boolean, { requireFreshCode = false }: { requireFreshCode?: boolean } = {}) {
     const { user } = useAuth();
     const { t } = useTranslation();
     const { secondsRemaining, lockFor } = useTwoFactorLockout(user?.id);
@@ -25,16 +25,16 @@ export function useDeletionTwoFactor(open: boolean) {
         setError(null);
         if (open && user?.id) {
             twoFactorApi.status()
-                .then(status => { if (!cancelled) setEnabled(status.enabled && status.verification_required !== false); })
+                .then(status => { if (!cancelled) setEnabled(status.enabled && (requireFreshCode || status.verification_required !== false)); })
                 .catch(() => { if (!cancelled) setError(t("twoFactor.unavailable")); });
         }
         return () => { cancelled = true; };
-    }, [open, user?.id, t]);
+    }, [open, user?.id, t, requireFreshCode]);
 
     const handleError = (err: unknown) => {
         const code = err instanceof ApiError ? err.data?.message_code : undefined;
         if (typeof code !== "string" || !code.startsWith("TWO_FACTOR_")) return false;
-        if (code === "TWO_FACTOR_INVALID_CODE") {
+        if (code === "TWO_FACTOR_INVALID_CODE" || code === "TWO_FACTOR_REQUIRED") {
             setEnabled(true);
         } else {
             setValue("");

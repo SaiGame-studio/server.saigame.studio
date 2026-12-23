@@ -72,6 +72,9 @@ interface BoardPreset {
     reset_schedule: ResetSchedule;
     score_source_type: "gacha_pack_open_count" | "item_collected_count" | "";
 }
+// first_stack_quantity scores an item definition, so it uses the item picker like item_collected_count.
+const FIRST_STACK_SOURCE_TYPE = "first_stack_quantity";
+const isItemSourceType = (type?: string | null) => !!type && (type.includes("item") || type === FIRST_STACK_SOURCE_TYPE);
 const BOARD_PRESETS: BoardPreset[] = [
     { value: "daily_gacha_opens", labelKey: "leaderboard.preset_dailyGachaOpens", name: "Daily Gacha Opens", seasonName: "Day {n}", score_mode: "sum", sort_direction: "DESC", reset_schedule: "daily", score_source_type: "gacha_pack_open_count" },
     { value: "weekly_gacha_opens", labelKey: "leaderboard.preset_weeklyGachaOpens", name: "Weekly Gacha Opens", seasonName: "Week {n}", score_mode: "sum", sort_direction: "DESC", reset_schedule: "weekly", score_source_type: "gacha_pack_open_count" },
@@ -288,6 +291,8 @@ function CreateSheet({ open, onClose, onCreated, gameId }: CreateSheetProps) {
         const value = opt.value.toLowerCase();
         if (value.includes("gacha"))
             return t('leaderboard.scoreSourceType_gachaPackOpenCount');
+        if (value === FIRST_STACK_SOURCE_TYPE)
+            return t('leaderboard.scoreSourceType_firstStackQuantity');
         if (value.includes("item"))
             return t('leaderboard.scoreSourceType_itemCollectedCount');
         return opt.label;
@@ -296,6 +301,8 @@ function CreateSheet({ open, onClose, onCreated, gameId }: CreateSheetProps) {
         const value = opt.value.toLowerCase();
         if (value.includes("gacha"))
             return t('leaderboard.scoreSourceTypeDesc_gachaPackOpenCount');
+        if (value === FIRST_STACK_SOURCE_TYPE)
+            return t('leaderboard.scoreSourceTypeDesc_firstStackQuantity');
         if (value.includes("item"))
             return t('leaderboard.scoreSourceTypeDesc_itemCollectedCount');
         return opt.description;
@@ -306,7 +313,7 @@ function CreateSheet({ open, onClose, onCreated, gameId }: CreateSheetProps) {
         const value = opt.value.toLowerCase();
         if (value.includes("gacha"))
             return t('leaderboard.refLabel_gachaPackId');
-        if (value.includes("item"))
+        if (isItemSourceType(value))
             return t('leaderboard.refLabel_itemDefinitionId');
         return opt.ref_id_label;
     };
@@ -318,6 +325,14 @@ function CreateSheet({ open, onClose, onCreated, gameId }: CreateSheetProps) {
                 label: t('leaderboard.scoreSourceType_gachaPackOpenCount'),
                 description: t('leaderboard.scoreSourceTypeDesc_gachaPackOpenCount'),
                 ref_id_label: t('leaderboard.refLabel_gachaPackId'),
+            };
+        }
+        if (value === FIRST_STACK_SOURCE_TYPE) {
+            return {
+                ...opt,
+                label: t('leaderboard.scoreSourceType_firstStackQuantity'),
+                description: t('leaderboard.scoreSourceTypeDesc_firstStackQuantity'),
+                ref_id_label: t('leaderboard.refLabel_itemDefinitionId'),
             };
         }
         if (value.includes("item")) {
@@ -501,7 +516,7 @@ function CreateSheet({ open, onClose, onCreated, gameId }: CreateSheetProps) {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>{t('leaderboard.scoreModeLabel')}</Label>
-              <Select value={form.score_mode} onValueChange={(v) => set("score_mode", v as ScoreMode)}>
+              <Select value={form.score_mode} onValueChange={(v) => set("score_mode", v as ScoreMode)} disabled={form.score_source_type === FIRST_STACK_SOURCE_TYPE}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {SCORE_MODE_OPTIONS.map((o) => (<SelectItem key={o.value} value={o.value}>{t(o.labelKey as any)}</SelectItem>))}
@@ -525,7 +540,8 @@ function CreateSheet({ open, onClose, onCreated, gameId }: CreateSheetProps) {
                 <div className="space-y-1.5">
                   <Label>{t('leaderboard.scoreSourceTypeLabel')}</Label>
                   <Select value={form.score_source_type} onValueChange={(v) => {
-                    setForm((f) => ({ ...f, score_source_type: v, score_source_ref_id: "" }));
+                    // first_stack_quantity is an absolute snapshot: the server only accepts it with latest.
+                    setForm((f) => ({ ...f, score_source_type: v, score_source_ref_id: "", score_mode: v === FIRST_STACK_SOURCE_TYPE ? "latest" : f.score_mode }));
                 }}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -578,7 +594,7 @@ function CreateSheet({ open, onClose, onCreated, gameId }: CreateSheetProps) {
                           </CommandList>
                         </Command>
                       </PopoverContent>
-                    </Popover>) : (form.score_source_type ?? "").includes("item") ? (<Popover open={itemPopoverOpen} onOpenChange={setItemPopoverOpen}>
+                    </Popover>) : isItemSourceType(form.score_source_type) ? (<Popover open={itemPopoverOpen} onOpenChange={setItemPopoverOpen}>
                       <PopoverTrigger asChild>
                         <Button variant="outline" role="combobox" className="w-full justify-between font-mono text-xs h-9" onClick={(e) => e.stopPropagation()}>
                           <span className="truncate">
@@ -949,7 +965,7 @@ function LeaderboardEntriesSheet({ board, gameId, onClose }: LeaderboardEntriesS
                     .then((res) => setSourceRefName(res.pack?.name ?? null))
                     .catch(() => { });
             }
-            else if (board.score_source_type?.includes("item")) {
+            else if (isItemSourceType(board.score_source_type)) {
                 getItemDefinition({ gameId: board.game_id }, board.score_source_ref_id)
                     .then((res) => setSourceRefName(res.item?.name ?? null))
                     .catch(() => { });
@@ -1010,7 +1026,7 @@ function LeaderboardEntriesSheet({ board, gameId, onClose }: LeaderboardEntriesS
                             <Archive className="h-3 w-3 shrink-0"/>
                             <span className="font-medium">{sourceRefName ?? board.score_source_ref_id}</span>
                             <ExternalLink className="h-3 w-3 shrink-0 opacity-60"/>
-                          </Link>) : board.score_source_type?.includes("item") ? (<Link href={`/games/${board.game_id}/items/${board.score_source_ref_id}`} target="_blank" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors">
+                          </Link>) : isItemSourceType(board.score_source_type) ? (<Link href={`/games/${board.game_id}/items/${board.score_source_ref_id}`} target="_blank" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors">
                             <Package className="h-3 w-3 shrink-0"/>
                             <span className="font-medium">{sourceRefName ?? board.score_source_ref_id}</span>
                             <ExternalLink className="h-3 w-3 shrink-0 opacity-60"/>
@@ -1588,7 +1604,7 @@ function BoardRow({ board, expanded, onToggle, onEdit, onDelete, onViewEntries, 
                 .then((res) => setSourceRefName(res.pack?.name ?? null))
                 .catch(() => { });
         }
-        else if (board.score_source_type?.includes("item")) {
+        else if (isItemSourceType(board.score_source_type)) {
             getItemDefinition({ gameId: board.game_id }, board.score_source_ref_id)
                 .then((res) => setSourceRefName(res.item?.name ?? null))
                 .catch(() => { });
@@ -1715,7 +1731,7 @@ function BoardRow({ board, expanded, onToggle, onEdit, onDelete, onViewEntries, 
                         <Archive className="h-3 w-3 shrink-0"/>
                         <span className="font-medium">{sourceRefName ?? board.score_source_ref_id}</span>
                         <ExternalLink className="h-3 w-3 shrink-0 opacity-60"/>
-                      </Link>) : board.score_source_type?.includes("item") ? (<Link href={`/games/${board.game_id}/items/${board.score_source_ref_id}`} target="_blank" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors" onClick={(e) => e.stopPropagation()}>
+                      </Link>) : isItemSourceType(board.score_source_type) ? (<Link href={`/games/${board.game_id}/items/${board.score_source_ref_id}`} target="_blank" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors" onClick={(e) => e.stopPropagation()}>
                         <Package className="h-3 w-3 shrink-0"/>
                         <span className="font-medium">{sourceRefName ?? board.score_source_ref_id}</span>
                         <ExternalLink className="h-3 w-3 shrink-0 opacity-60"/>
