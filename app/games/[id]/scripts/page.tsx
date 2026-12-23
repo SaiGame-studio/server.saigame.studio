@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ScriptTypeSelect } from "./ScriptTypeSelect";
 import { Switch } from "@/components/ui/switch";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, } from "@/components/ui/sheet";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbList, } from "@/components/ui/breadcrumb";
@@ -44,7 +45,11 @@ function ScriptRow({ script, expanded, onToggle, onUpdated, onDeleteRequested }:
     const { locale } = useLanguage();
     const { t } = useTranslation(locale);
     const router = useRouter();
+    const [busy, setBusy] = useState(false);
     async function toggleActive() {
+        if (busy) return;
+        if (script.script_type === "event_script" && script.is_active && !window.confirm(t("scripts.events.disable"))) return;
+        setBusy(true);
         try {
             const updated = await updateScript(script.game_id, script.id, { is_active: !script.is_active });
             onUpdated(updated);
@@ -52,25 +57,19 @@ function ScriptRow({ script, expanded, onToggle, onUpdated, onDeleteRequested }:
         catch (err: unknown) {
             toast({ variant: "destructive", title: t('scripts.toastFailedToggle'), description: err instanceof Error ? err.message : undefined });
         }
-    }
-    async function toggleLibrary() {
-        try {
-            const updated = await updateScript(script.game_id, script.id, { is_library: !script.is_library });
-            onUpdated(updated);
-        }
-        catch (err: unknown) {
-            toast({ variant: "destructive", title: t('scripts.toastFailedToggleLibrary'), description: err instanceof Error ? err.message : undefined });
+        finally {
+            setBusy(false);
         }
     }
     return (<div id={`script-row-${script.id}`} className={`bg-card transition-opacity ${!script.is_active ? "opacity-55" : ""}`}>
-      <div className="flex items-center gap-3 px-4 py-3 cursor-pointer select-none" onClick={onToggle}>
+      <div className="flex items-center gap-1 px-2 py-3 sm:gap-3 sm:px-4 cursor-pointer select-none" onClick={onToggle}>
         {/* Expand toggle */}
         <div className="w-[20px] shrink-0 flex justify-center">
           {expanded ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground"/> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground"/>}
         </div>
 
         {/* Version */}
-        <div className="w-[36px] shrink-0 flex justify-center">
+        <div className="hidden w-[36px] shrink-0 justify-center sm:flex">
           <VersionBadge version={script.version}/>
         </div>
 
@@ -81,18 +80,21 @@ function ScriptRow({ script, expanded, onToggle, onUpdated, onDeleteRequested }:
         </div>
 
         {/* Updated at */}
-        <div className="w-[130px] shrink-0 text-xs text-muted-foreground tabular-nums">
+        <div className="hidden w-[130px] shrink-0 md:block text-xs text-muted-foreground tabular-nums">
           {new Date(script.updated_at).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })}
         </div>
 
-        {/* Active switch */}
-        <div className="w-[48px] shrink-0 flex justify-center" onClick={e => e.stopPropagation()}>
-          <Switch id={`script-row-${script.id}-active-switch`} checked={script.is_active} onCheckedChange={toggleActive}/>
+        <div id={`script-row-${script.id}-active`} className="flex h-6 w-10 shrink-0 items-center justify-center" onClick={e => e.stopPropagation()}>
+          <Switch id={`script-row-${script.id}-active-switch`} checked={script.is_active} disabled={busy}
+            aria-label={t("scripts.tableHeaderActive") + " " + script.name} onCheckedChange={toggleActive}
+            className="h-4 w-7 [&>span]:h-3 [&>span]:w-3 [&>span[data-state=checked]]:translate-x-3"/>
         </div>
 
-        {/* Library toggle */}
-        <div className="w-[48px] shrink-0 flex justify-center" onClick={e => e.stopPropagation()}>
-          <Switch id={`script-row-${script.id}-library-switch`} checked={script.is_library} onCheckedChange={toggleLibrary} title={script.is_library ? t('scripts.demoteLibrary') : t('scripts.promoteLibrary')}/>
+        <div id={`script-row-${script.id}-type`} className={`flex shrink-0 justify-center ${locale === "ja" ? "w-28" : "w-24"}`} onClick={e => e.stopPropagation()}>
+          <ScriptTypeSelect id={`script-row-${script.id}-type-select`} script={script} busy={busy}
+            setBusy={setBusy} onChange={onUpdated} setError={key => {
+                if (key) toast({ variant: "destructive", title: t("scripts.events." + key), description: script.name });
+            }} />
         </div>
 
         {/* Actions column */}
@@ -354,13 +356,13 @@ export default function ScriptsPage() {
           </Button>
         </div>) : (<div className="border rounded-lg overflow-hidden">
           {/* Column header */}
-          <div className="flex items-center gap-3 px-4 py-2 bg-muted/40 border-b text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          <div className="flex items-center gap-1 px-2 py-2 sm:gap-3 sm:px-4 bg-muted/40 border-b text-xs font-semibold text-muted-foreground uppercase tracking-wide">
             <div className="w-[20px] shrink-0"/>
-            <div className="w-[36px] shrink-0 text-center">{t('scripts.tableHeaderVer')}</div>
+            <div className="hidden w-[36px] shrink-0 text-center sm:block">{t('scripts.tableHeaderVer')}</div>
             <div className="flex-1">{t('scripts.tableHeaderName')}</div>
-            <div className="w-[130px] shrink-0">{t('scripts.tableHeaderUpdatedAt')}</div>
-            <div className="w-[48px] shrink-0 text-center">{t('scripts.tableHeaderActive')}</div>
-            <div className="w-[48px] shrink-0 text-center">{t('scripts.tableHeaderLibrary')}</div>
+            <div className="hidden w-[130px] shrink-0 md:block">{t('scripts.tableHeaderUpdatedAt')}</div>
+            <div id="scripts-header-active" className="w-10 shrink-0 text-center text-[10px] tracking-normal">{t('scripts.tableHeaderActive')}</div>
+            <div id="scripts-header-type" className={`shrink-0 text-center ${locale === "ja" ? "w-28" : "w-24"}`}>{t('scripts.tableHeaderType')}</div>
             <div className="w-16 shrink-0"/>
           </div>
           <div className="divide-y">

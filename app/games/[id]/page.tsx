@@ -57,6 +57,12 @@ export default function GameDetailsPage({ params }: {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const tab = parseGameDetailTab(searchParams.get("tab"));
+    // Matchmaking moved from a tab here to its own page; keep old links working.
+    const legacyMatchmakingTab = searchParams.get("tab") === "matchmaking";
+    useEffect(() => {
+        if (legacyMatchmakingTab)
+            router.replace(`/games/${gameId}/matchmaking`);
+    }, [legacyMatchmakingTab, gameId, router]);
     const apiKeys = useGameAPIKeys(gameId, tab === "api-keys");
     const selectTab = (next: string) => {
         router.replace(`${pathname}?tab=${parseGameDetailTab(next)}`, { scroll: false });

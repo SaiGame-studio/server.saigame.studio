@@ -1,4 +1,7 @@
+export type ScriptType = "script" | "library" | "event_script";
+
 export interface GameScript {
+    script_type?: ScriptType;
     id: string;
     studio_id: string;
     game_id: string;
@@ -18,6 +21,7 @@ export interface CreateScriptRequest {
     script_body: string;
 }
 export interface UpdateScriptRequest {
+    script_type?: ScriptType;
     name?: string;
     description?: string;
     script_body?: string;

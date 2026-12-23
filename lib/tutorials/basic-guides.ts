@@ -55,6 +55,10 @@ export const BASIC_GUIDE_GROUPS: StaticArticleGroup[] = [
         "titleKey": "tutorials.guideGroups.leaderboard"
     },
     {
+        "key": "matchmaking",
+        "titleKey": "tutorials.guideGroups.matchmaking"
+    },
+    {
         "key": "analytic",
         "titleKey": "tutorials.guideGroups.analytic"
     }
@@ -255,6 +259,36 @@ export const BASIC_GUIDE_ARTICLES: StaticArticle[] = [
         "slug": "leaderboard-for-player",
         "titleKey": "tutorials.guides.leaderboard-for-player",
         "group": "leaderboard"
+    },
+    {
+        "slug": "matchmaking-modes",
+        "titleKey": "tutorials.guides.matchmaking-modes",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-unity",
+        "titleKey": "tutorials.guides.matchmaking-unity",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-pooling",
+        "titleKey": "tutorials.guides.matchmaking-pooling",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-rooms",
+        "titleKey": "tutorials.guides.matchmaking-rooms",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-actions",
+        "titleKey": "tutorials.guides.matchmaking-actions",
+        "group": "matchmaking"
+    },
+    {
+        "slug": "matchmaking-activity",
+        "titleKey": "tutorials.guides.matchmaking-activity",
+        "group": "matchmaking"
     },
     {
         "slug": "event-type",
