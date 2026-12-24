@@ -428,6 +428,7 @@ export function GameMatchmakingModesCard({ gameId }: { gameId: string }) {
             : field === "reconnect_grace_seconds" ? t("matchmaking.minutesValue", { minutes: (value as number) / 60 })
             : field === "max_wait_seconds" ? searchLimitLabel(value as number)
             : field === "client_transport" ? t("matchmaking.transportHttp")
+            : field === "game_rule" ? t(value === "client_defined" ? "matchmaking.clientDefined" : "matchmaking.turns")
             : field === "rules_version" ? `v${value}`
             : field === "match_controller" ? t(value === "lua_script" ? "matchmaking.controllerLua" : "matchmaking.controllerSystem")
             : mode.team_setup === "neutral" && (field === "team_count" || field === "team_size") ? "—"
