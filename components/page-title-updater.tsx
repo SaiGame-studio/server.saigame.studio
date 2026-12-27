@@ -30,8 +30,15 @@ export function PageTitleUpdater() {
         // Public pages own their title through server metadata.
         if (["/tutorials", "/why-sai-server", "/download-sdk"].some((path) => pathname === path || pathname.startsWith(`${path}/`)))
             return;
-        const pageTitle = formatPathToTitle(pathname);
-        document.title = `${pageTitle} | ${SITE_NAME}`;
+        const title = `${formatPathToTitle(pathname)} | ${SITE_NAME}`;
+        const apply = () => {
+            if (document.title !== title) document.title = title;
+        };
+        apply();
+        // Next.js may stream the default <title> of the root layout after this effect has run: set ours again.
+        const observer = new MutationObserver(apply);
+        observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+        return () => observer.disconnect();
     }, [pathname]);
     return null;
 }
